@@ -3729,7 +3729,7 @@ main > section {
   }
 }
 
-/* Hero reveal and NomadCanvas promo */
+/* Hero reveal */
 .hero-content {
   transform: translateY(4.5rem);
   opacity: 0;
@@ -3761,79 +3761,135 @@ main > section {
   color: var(--accent-mango);
 }
 
-.nomadcanvas-promo {
-  --canvas-parallax-x: 0px;
-  --canvas-parallax-y: 0px;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  min-height: 28rem;
-  display: grid;
-  align-items: center;
-  background: #071115;
-  border-bottom: 0;
-  color: #ecf7ef;
+/* Resolve direct project links immediately while the home page settles. */
+html:has(.nomad-projects :target, .nomad-projects:target) {
+  scroll-behavior: auto;
 }
 
-.nomadcanvas-promo::before {
+/* Full-width pair of studio projects with one shared heading. */
+.nomad-projects {
+  --project-gutter: clamp(2rem, 4.5vw, 5.5rem);
+  --project-height: clamp(28rem, 32vw, 36rem);
+  position: relative;
+  min-height: var(--project-height);
+  padding: 0;
+  border-bottom: 0;
+  color: #f8f6e9;
+  background: #101916;
+}
+
+.project-group-header {
+  position: absolute;
+  z-index: 2;
+  inset: clamp(1.65rem, 3vw, 3rem) var(--project-gutter) auto;
+  pointer-events: none;
+}
+
+.project-group-header h2 {
+  font: 700 clamp(1rem, 1.5vw, 1.3rem)/1.25 var(--font-title);
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+}
+
+.project-picker {
+  display: none;
+}
+
+.project-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: var(--project-height);
+}
+
+.project-panel {
+  --project-accent: #c9ff5b;
+  --project-parallax-x: 0px;
+  --project-parallax-y: 0px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  align-items: start;
+  container-type: inline-size;
+  padding: clamp(6rem, 8vw, 9rem) var(--project-gutter) clamp(2.5rem, 4vw, 4.25rem);
+  scroll-margin-top: var(--section-anchor-offset);
+  background: #141d1a;
+}
+
+.project-panel-canvas {
+  --project-art: url('assets/images/NomadCanvas.jpg');
+  --project-art-position: 60% center;
+}
+
+.project-panel-atlas {
+  --project-art: url('assets/images/nomad101-atlas.webp');
+  --project-art-position: 78% center;
+  --project-accent: #f1d49b;
+  border-inline-start: 1px solid rgba(248, 246, 233, 0.28);
+}
+
+.project-panel::before,
+.project-panel::after {
   content: '';
   position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.project-panel::before {
   inset: -1.5rem;
-  z-index: 0;
+  background: var(--project-art) var(--project-art-position) / cover no-repeat;
+  transform: translate3d(var(--project-parallax-x), var(--project-parallax-y), 0) scale(1.04);
+}
+
+.project-panel::after {
+  inset: 0;
   background:
-    linear-gradient(90deg, rgba(4, 11, 14, 0.96) 0%, rgba(4, 11, 14, 0.82) 36%, rgba(4, 11, 14, 0.42) 63%, rgba(4, 11, 14, 0.14) 100%),
-    url('assets/images/NomadCanvas.jpg') center / cover no-repeat,
-    #071115;
-  filter: brightness(0.8) saturate(0.75);
-  transform: translate3d(var(--canvas-parallax-x), var(--canvas-parallax-y), 0) scale(1.04);
-  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    linear-gradient(0deg, rgba(9, 17, 14, 0.74), transparent 75%),
+    linear-gradient(90deg, rgba(9, 17, 14, 0.97) 0%, rgba(9, 17, 14, 0.87) 48%, rgba(9, 17, 14, 0.32) 100%);
 }
 
-.nomadcanvas-promo.is-canvas-parallax::before {
-  will-change: transform;
+html[data-theme='dark'] .project-panel::before {
+  filter: brightness(0.84);
 }
 
-.nomadcanvas-promo-content {
-  position: relative;
-  z-index: 1;
-  max-width: 38rem;
-  padding: 1.5rem 0;
+.project-copy {
+  width: min(100%, 38rem);
 }
 
-.nomadcanvas-promo .section-tag {
-  color: #c9ff5b;
+.project-title {
+  margin-bottom: 0.8rem;
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(1.8rem, 9cqw, 4.65rem);
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: -0.075em;
+  text-transform: uppercase;
 }
 
-.nomadcanvas-promo .section-tag::before {
-  background: #c9ff5b;
-}
-
-.nomadcanvas-promo .section-title {
-  margin-bottom: 0.75rem;
-  color: #f4fff5;
-}
-
-.nomadcanvas-promo-subtitle {
-  color: #c9ff5b;
+.project-subtitle {
+  max-width: 34ch;
+  color: var(--project-accent);
   font-family: var(--font-title);
-  font-size: clamp(1.12rem, 2vw, 1.45rem);
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: clamp(1.04rem, 1.4vw, 1.34rem);
+  font-weight: 600;
+  line-height: 1.35;
 }
 
-.nomadcanvas-promo-description {
-  max-width: 34rem;
-  margin-top: 1rem;
-  color: rgba(236, 247, 239, 0.82);
-  font-size: 1.02rem;
-  line-height: 1.7;
+.project-description {
+  margin-top: 0.75rem;
+  max-width: 43ch;
+  color: #eeeade;
+  font-size: 0.97rem;
+  line-height: 1.6;
 }
 
-.nomadcanvas-promo-actions {
+.project-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 2rem;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
 }
 
 .canvas-promo-button {
@@ -3841,32 +3897,28 @@ main > section {
   align-items: center;
   justify-content: center;
   min-height: 2.9rem;
-  padding: 0.75rem 1.15rem;
+  padding: 0.65rem 1rem;
   border: 1px solid transparent;
   border-radius: 0.35rem;
   font-family: var(--font-title);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .canvas-promo-button-primary {
-  background: #c9ff5b;
-  color: #0a1410;
+  background: var(--project-accent);
+  color: #161c14;
 }
 
 .canvas-promo-button-secondary {
-  border-color: rgba(236, 247, 239, 0.48);
-  color: #f4fff5;
-}
-
-.canvas-promo-button:not(.is-disabled):hover {
-  transform: translateY(-2px);
+  border-color: rgba(248, 246, 233, 0.58);
+  background: #18201c;
+  color: #f8f6e9;
 }
 
 .canvas-promo-button-secondary:not(.is-disabled):hover {
-  border-color: #c9ff5b;
-  color: #c9ff5b;
+  border-color: var(--project-accent);
+  color: var(--project-accent);
 }
 
 .canvas-promo-button.is-disabled {
@@ -3874,102 +3926,96 @@ main > section {
   opacity: 0.56;
 }
 
-/* Nomad101 shares the promo layout with NomadCanvas. The artwork fades
-   into a solid copy area on desktop and sits below the copy on mobile. */
-.nomad101-promo {
-  --atlas-surface: #f7ead0;
-  --atlas-heading: #243627;
-  --atlas-copy: #3b4937;
-  --atlas-button: #31543b;
-  --atlas-button-text: #fff7df;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  align-items: center;
-  min-height: 23rem;
-  padding: 2rem 0;
-  background: var(--atlas-surface);
+.project-panel a:focus-visible,
+.project-picker a:focus-visible {
+  outline: 2px solid #fff5cc;
+  outline-offset: 3px;
 }
 
-html[data-theme='dark'] .nomad101-promo {
-  --atlas-surface: #18231d;
-  --atlas-heading: #f8edce;
-  --atlas-copy: #e5dbbd;
-  --atlas-button: #d1e5a3;
-  --atlas-button-text: #192319;
-}
-
-.nomad101-promo-art {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 64%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right center;
-  mask-image: linear-gradient(to right, transparent 20%, #000 58%);
-}
-
-html[data-theme='dark'] .nomad101-promo-art {
-  filter: brightness(0.84);
-}
-
-.nomad101-promo .nomadcanvas-promo-content {
-  max-width: min(27rem, 47%);
-}
-
-.nomad101-promo .chapter-title {
-  margin-bottom: 0.8rem;
-  color: var(--atlas-heading);
-}
-
-.nomad101-promo .nomadcanvas-promo-description {
-  margin-top: 0;
-  color: var(--atlas-copy);
-}
-
-.nomad101-promo .nomadcanvas-promo-actions {
-  margin-top: 1.5rem;
-}
-
-.nomad101-promo .canvas-promo-button {
-  background: var(--atlas-button);
-  color: var(--atlas-button-text);
-}
-
-.nomad101-promo .canvas-promo-button:focus-visible {
-  outline: 2px solid var(--atlas-heading);
-  outline-offset: 4px;
-}
-
-@media (max-width: 768px) {
-  .nomad101-promo {
-    min-height: 0;
-    padding: 2.75rem 0 0;
-  }
-
-  .nomad101-promo .nomadcanvas-promo-content {
-    max-width: 32rem;
-    padding: 0 0 0.5rem;
-  }
-
-  .nomad101-promo-art {
-    position: static;
-    width: 133%;
-    max-width: none;
-    height: clamp(10.5rem, 45vw, 16rem);
-    margin-left: -33%;
-    mask-image: linear-gradient(to bottom, transparent, #000 25%);
+@media (prefers-reduced-motion: no-preference) {
+  .project-panel::before {
+    transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nomad101-promo .canvas-promo-button {
-    transition: none;
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .project-track {
+    transition: grid-template-columns 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .nomad101-promo .canvas-promo-button:not(.is-disabled):hover {
-    transform: none;
+  .project-track:has(.project-panel-canvas :focus-visible) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .project-track:has(.project-panel-atlas :focus-visible) {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+@media (min-width: 861px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-track:has(.project-panel-canvas:hover) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .project-track:has(.project-panel-atlas:hover) {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .nomad-projects {
+    --project-gutter: clamp(1.25rem, 5vw, 2.5rem);
+  }
+
+  .project-picker {
+    display: inline-flex;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    pointer-events: auto;
+  }
+
+  .project-picker a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid rgba(248, 246, 233, 0.55);
+    border-radius: 0.3rem;
+    background: #18201c;
+    color: #f8f6e9;
+    font: 600 0.85rem/1.15 var(--font-title);
+  }
+
+  .project-picker a[aria-current='true'] {
+    background: #f8f6e9;
+    color: #18201c;
+  }
+
+  .project-track {
+    grid-template-columns: repeat(2, calc(100% - 1rem));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .project-panel {
+    padding-block: 8rem 2.5rem;
+    scroll-snap-align: start;
+  }
+
+  .project-panel-atlas {
+    scroll-snap-align: end;
+  }
+
+  .project-panel::after {
+    background:
+      linear-gradient(180deg, rgba(9, 17, 14, 0.90), transparent 34%),
+      linear-gradient(0deg, rgba(9, 17, 14, 0.93) 7%, rgba(9, 17, 14, 0.76) 60%, rgba(9, 17, 14, 0.46) 100%);
+  }
+
+  .project-title {
+    font-size: clamp(1.75rem, 10cqw, 3.75rem);
   }
 }
 
@@ -3980,19 +4026,6 @@ html[data-theme='dark'] .nomad101-promo-art {
 
   .scroll-hint {
     font-size: 0.62rem;
-  }
-
-  .nomadcanvas-promo {
-    padding: 5rem 0;
-  }
-
-  .nomadcanvas-promo-content {
-    max-width: none;
-    padding: 0;
-  }
-
-  .nomadcanvas-promo-actions {
-    gap: 0.6rem;
   }
 }
 
@@ -5468,8 +5501,6 @@ html:lang(zh) .services-section .services-title {
   margin: clamp(1rem, 2vw, 1.5rem) auto clamp(2.5rem, 4vw, 3.5rem);
 }
 
-.nomadcanvas-promo .chapter-title,
-.nomad101-promo .chapter-title,
 .contact-section .chapter-title {
   font-size: clamp(3rem, 4.5vw, 5.5rem);
   line-height: 0.9;
@@ -5482,11 +5513,6 @@ html:lang(zh) .services-section .services-title {
   line-height: 1.08;
   letter-spacing: -0.02em;
   text-transform: none;
-}
-
-.nomadcanvas-promo .chapter-title {
-  max-width: 9ch;
-  margin-bottom: 0.8rem;
 }
 
 .contact-section .chapter-title {
@@ -5557,8 +5583,6 @@ html:lang(zh) .services-section .services-title {
     text-align: center;
   }
 
-  .nomadcanvas-promo .chapter-title,
-  .nomad101-promo .chapter-title,
   .contact-section .chapter-title {
     font-size: clamp(2.65rem, 10vw, 4rem);
     line-height: 0.94;

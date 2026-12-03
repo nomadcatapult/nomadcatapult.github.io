@@ -73,9 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const heroContent = document.getElementById('hero-intro');
   const heroScrollIndicator = document.getElementById('hero-scroll-indicator');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const nomadCanvasPromo = document.getElementById('nomadcanvas');
   const archiveSection = document.getElementById('archive');
-  const canUseCanvasParallax = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   if (archiveSection && !reducedMotion) {
     // The year glides within these limits as the archive passes through the viewport.
@@ -127,46 +125,54 @@ document.addEventListener('DOMContentLoaded', () => {
     updateArchiveYearParallax();
   }
 
-  if (nomadCanvasPromo && canUseCanvasParallax && !reducedMotion) {
-    let parallaxFrame;
-    let parallaxX = 0;
-    let parallaxY = 0;
+  const projectTrack = document.querySelector('.project-track');
+  if (projectTrack) {
+    const projects = [...projectTrack.querySelectorAll('.project-panel')];
+    const pickerLinks = [...document.querySelectorAll('.project-picker a')];
+    const projectMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
+    const projectCarousel = window.matchMedia('(max-width: 860px)');
 
-    const renderCanvasParallax = () => {
-      nomadCanvasPromo.style.setProperty('--canvas-parallax-x', `${parallaxX}px`);
-      nomadCanvasPromo.style.setProperty('--canvas-parallax-y', `${parallaxY}px`);
-      parallaxFrame = undefined;
-    };
+    projects.forEach(panel => {
+      const resetParallax = () => {
+        panel.style.removeProperty('--project-parallax-x');
+        panel.style.removeProperty('--project-parallax-y');
+      };
 
-    const updateCanvasParallax = (event) => {
-      const promoBounds = nomadCanvasPromo.getBoundingClientRect();
-      const horizontal = (event.clientX - promoBounds.left) / promoBounds.width - 0.5;
-      const vertical = (event.clientY - promoBounds.top) / promoBounds.height - 0.5;
-
-      parallaxX = horizontal * -36;
-      parallaxY = vertical * -24;
-      nomadCanvasPromo.classList.add('is-canvas-parallax');
-
-      if (parallaxFrame === undefined) {
-        parallaxFrame = window.requestAnimationFrame(renderCanvasParallax);
-      }
-    };
-
-    const resetCanvasParallax = () => {
-      parallaxX = 0;
-      parallaxY = 0;
-      nomadCanvasPromo.classList.remove('is-canvas-parallax');
-
-      if (parallaxFrame === undefined) {
-        parallaxFrame = window.requestAnimationFrame(renderCanvasParallax);
-      }
-    };
-
-    nomadCanvasPromo.addEventListener('pointermove', updateCanvasParallax);
-    nomadCanvasPromo.addEventListener('pointerleave', resetCanvasParallax);
-    document.addEventListener('pointermove', (event) => {
-      if (!nomadCanvasPromo.contains(event.target)) resetCanvasParallax();
+      panel.addEventListener('pointermove', event => {
+        if (!projectMotion.matches || event.pointerType !== 'mouse') return;
+        const bounds = panel.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+        panel.style.setProperty('--project-parallax-x', (x * -36).toFixed(2) + 'px');
+        panel.style.setProperty('--project-parallax-y', (y * -24).toFixed(2) + 'px');
+      }, { passive: true });
+      panel.addEventListener('pointerleave', resetParallax);
+      projectMotion.addEventListener('change', resetParallax);
     });
+
+    const updateProjectPicker = () => {
+      const scrollRange = projectTrack.scrollWidth - projectTrack.clientWidth;
+      const activeIndex = scrollRange > 0 && projectTrack.scrollLeft >= scrollRange / 2 ? 1 : 0;
+      pickerLinks.forEach((link, index) => {
+        if (index === activeIndex) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    pickerLinks.forEach((link, index) => {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        projectTrack.scrollTo({
+          left: projects[index].offsetLeft,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+        });
+      });
+    });
+
+    projectTrack.addEventListener('scroll', updateProjectPicker, { passive: true });
+    projectCarousel.addEventListener('change', updateProjectPicker);
+    updateProjectPicker();
   }
 
   // On phones the hero copy is shown immediately (to fill the space below the
@@ -783,7 +789,6 @@ document.addEventListener('DOMContentLoaded', () => {
       nav_vfx: "VFX Showcase",
       nav_collab: "How We Work",
       nav_archive: "Archive",
-      nav_canvas: "NomadCanvas",
       nav_contact: "Contact",
       hero_subtitle: "Remote visual and interactive production studio for campaigns, websites, apps, games, live shows, and media — combining hands-on craft with AI-assisted workflows.",
       hero_scroll_hint: "Scroll to reveal",
@@ -794,8 +799,6 @@ document.addEventListener('DOMContentLoaded', () => {
       video_pause: "Pause video",
       video_retry: "Try again",
       video_soon: "Video will load soon",
-      canvas_tag: "Made for makers",
-      canvas_title: "NomadCanvas",
       canvas_lead: "A focused drawing space for designers, authors, and creators — from the first loose sketch to a shareable visual idea.",
       canvas_text: "Shape concepts with responsive brushes, flexible layers, quick colour control, and a calm interface that keeps the canvas at the centre.",
       canvas_feature_1: "Sketch, paint, annotate and explore",
@@ -809,7 +812,8 @@ document.addEventListener('DOMContentLoaded', () => {
       canvas_promo_description: "A local app with an infinite canvas for references, media, storyboards, notes, and timelines. Projects are saved in the portable .nmc format.",
       canvas_promo_repo: "View on GitHub",
       canvas_promo_release: "Download release",
-      atlas_promo_description: "An interactive atlas of nature, crafts, and technology. Collectible cards, 3D scenes, and short lessons.",
+      atlas_promo_subtitle: "An interactive atlas of nature, crafts, and technology.",
+      atlas_promo_description: "Collectible cards, 3D scenes, and short lessons.",
       atlas_promo_open: "Open the atlas",
       archive_tag: "// Archive Stratum · 2021",
       archive_title: "Before “generate” became a button.",
@@ -959,7 +963,6 @@ document.addEventListener('DOMContentLoaded', () => {
       nav_vfx: "VFX витрина",
       nav_collab: "Как мы работаем",
       nav_archive: "Архив",
-      nav_canvas: "NomadCanvas",
       nav_contact: "Контакты",
       hero_subtitle: "Удалённая студия визуального и интерактивного продакшена для кампаний, сайтов, приложений, игр, live-шоу и медиа — соединяем ручную работу и ИИ-инструменты.",
       hero_scroll_hint: "Прокрутите, чтобы открыть",
@@ -970,8 +973,6 @@ document.addEventListener('DOMContentLoaded', () => {
       video_pause: "Поставить видео на паузу",
       video_retry: "Повторить",
       video_soon: "Видео скоро загрузится",
-      canvas_tag: "Для тех, кто создаёт",
-      canvas_title: "NomadCanvas",
       canvas_lead: "Пространство для рисования для дизайнеров, авторов и креаторов — от первого наброска до визуальной идеи, которой хочется поделиться.",
       canvas_text: "Развивайте концепты с отзывчивыми кистями, гибкими слоями, быстрым выбором цвета и спокойным интерфейсом, в котором главное место остаётся холсту.",
       canvas_feature_1: "Скетчи, рисование, заметки и поиск идей",
@@ -985,7 +986,8 @@ document.addEventListener('DOMContentLoaded', () => {
       canvas_promo_description: "Локальное приложение с бесконечным холстом для референсов, медиа, раскадровок, заметок и таймлайнов. Проекты сохраняются в переносимом формате .nmc.",
       canvas_promo_repo: "Смотреть на GitHub",
       canvas_promo_release: "Скачать релиз",
-      atlas_promo_description: "Интерактивный атлас природы, ремёсел и технологий. Коллекционные карточки, 3D-сцены и короткие уроки.",
+      atlas_promo_subtitle: "Интерактивный атлас природы, ремёсел и технологий.",
+      atlas_promo_description: "Коллекционные карточки, 3D-сцены и короткие уроки.",
       atlas_promo_open: "Открыть атлас",
       archive_tag: "// Архивный слой · 2021",
       archive_title: "До того, как «сгенерировать» стало кнопкой.",
@@ -1135,7 +1137,6 @@ document.addEventListener('DOMContentLoaded', () => {
       nav_vfx: "特效展示",
       nav_collab: "合作模式",
       nav_archive: "档案",
-      nav_canvas: "NomadCanvas",
       nav_contact: "联系我们",
       hero_subtitle: "为广告活动、网站、应用、游戏、现场演出和媒体提供视觉与互动制作的远程工作室，融合手工创作与 AI 辅助工作流。",
       hero_scroll_hint: "向下滚动以展开",
@@ -1146,8 +1147,6 @@ document.addEventListener('DOMContentLoaded', () => {
       video_pause: "暂停视频",
       video_retry: "重试",
       video_soon: "视频即将加载",
-      canvas_tag: "为创作者而作",
-      canvas_title: "NomadCanvas",
       canvas_lead: "为设计师、作者和创作者打造的专注绘画空间——从最初的草图到可分享的视觉想法。",
       canvas_text: "借助灵敏画笔、灵活图层、快速配色与安静界面发展概念，让画布始终处于中心。",
       canvas_feature_1: "草图、绘画、标注与探索",
@@ -1161,7 +1160,8 @@ document.addEventListener('DOMContentLoaded', () => {
       canvas_promo_description: "一款本地应用，提供无限画布来整理参考、媒体、分镜、笔记和时间线。项目以可移植的 .nmc 格式保存。",
       canvas_promo_repo: "在 GitHub 查看",
       canvas_promo_release: "下载发行版",
-      atlas_promo_description: "关于自然、手工艺和技术的互动图鉴，包含收藏卡片、3D 场景和简短课程。",
+      atlas_promo_subtitle: "关于自然、手工艺和技术的互动图鉴",
+      atlas_promo_description: "包含收藏卡片、3D 场景和简短课程。",
       atlas_promo_open: "打开图鉴",
       archive_tag: "// 档案层 · 2021",
       archive_title: "在“生成”变成按钮之前。",
@@ -1311,7 +1311,6 @@ document.addEventListener('DOMContentLoaded', () => {
       nav_vfx: "VFX紹介",
       nav_collab: "業務フロー",
       nav_archive: "アーカイブ",
-      nav_canvas: "NomadCanvas",
       nav_contact: "お問い合わせ",
       hero_subtitle: "キャンペーン、Webサイト、アプリ、ゲーム、ライブショー、メディアのためのリモート型ビジュアル＆インタラクティブ制作スタジオ。人の手による制作とAI支援ワークフローを組み合わせます。",
       hero_scroll_hint: "スクロールして表示",
@@ -1322,8 +1321,6 @@ document.addEventListener('DOMContentLoaded', () => {
       video_pause: "動画を一時停止",
       video_retry: "もう一度試す",
       video_soon: "動画はまもなく読み込まれます",
-      canvas_tag: "つくる人のために",
-      canvas_title: "NomadCanvas",
       canvas_lead: "デザイナー、作家、クリエイターのための集中できる描画スペース。最初のラフスケッチから共有したくなるビジュアルアイデアまで支えます。",
       canvas_text: "反応のよいブラシ、柔軟なレイヤー、すばやい色選び、キャンバスに集中できる静かなインターフェースでコンセプトを育てます。",
       canvas_feature_1: "スケッチ、ペイント、注釈、アイデア探索",
@@ -1337,7 +1334,8 @@ document.addEventListener('DOMContentLoaded', () => {
       canvas_promo_description: "リファレンス、メディア、絵コンテ、メモ、タイムラインを整理できる無限キャンバスのローカルアプリです。プロジェクトは持ち運べる .nmc 形式で保存されます。",
       canvas_promo_repo: "GitHub で見る",
       canvas_promo_release: "リリースをダウンロード",
-      atlas_promo_description: "自然・ものづくり・技術を探るインタラクティブな図鑑。集めて楽しめるカード、3Dシーン、短いレッスンを収録。",
+      atlas_promo_subtitle: "自然・ものづくり・技術を探るインタラクティブな図鑑。",
+      atlas_promo_description: "集めて楽しめるカード、3Dシーン、短いレッスンを収録。",
       atlas_promo_open: "図鑑を開く",
       archive_tag: "// アーカイブ層 · 2021",
       archive_title: "「生成」がボタンになる前。",
@@ -1487,7 +1485,6 @@ document.addEventListener('DOMContentLoaded', () => {
       nav_vfx: "Vitrine VFX",
       nav_collab: "Notre méthode",
       nav_archive: "Archives",
-      nav_canvas: "NomadCanvas",
       nav_contact: "Contact",
       hero_subtitle: "Studio de production visuelle et interactive 100 % à distance : campagnes, sites web, applications, jeux, spectacles live et médias — le savoir-faire du métier associé aux workflows assistés par l’IA.",
       hero_scroll_hint: "Faites défiler pour découvrir",
@@ -1498,8 +1495,6 @@ document.addEventListener('DOMContentLoaded', () => {
       video_pause: "Mettre la vidéo en pause",
       video_retry: "Réessayer",
       video_soon: "La vidéo se chargera bientôt",
-      canvas_tag: "Conçu pour les créateurs",
-      canvas_title: "NomadCanvas",
       canvas_lead: "Un espace de dessin dédié aux designers, aux auteurs et aux créateurs — du premier croquis à l’idée visuelle prête à partager.",
       canvas_text: "Développez vos concepts avec des brosses réactives, des calques souples, un contrôle rapide des couleurs et une interface calme qui laisse toute la place à la toile.",
       canvas_feature_1: "Croquis, peinture, annotations et exploration",
@@ -1513,7 +1508,8 @@ document.addEventListener('DOMContentLoaded', () => {
       canvas_promo_description: "Une application locale avec une toile infinie pour vos références, médias, storyboards, notes et timelines. Les projets sont enregistrés au format portable .nmc.",
       canvas_promo_repo: "Voir sur GitHub",
       canvas_promo_release: "Télécharger la version",
-      atlas_promo_description: "Un atlas interactif de la nature, de l’artisanat et des technologies. Des cartes à collectionner, des scènes en 3D et de courtes leçons.",
+      atlas_promo_subtitle: "Un atlas interactif de la nature, de l’artisanat et des technologies.",
+      atlas_promo_description: "Des cartes à collectionner, des scènes en 3D et de courtes leçons.",
       atlas_promo_open: "Ouvrir l’atlas",
       archive_tag: "// Strate d’archive · 2021",
       archive_title: "Avant que « générer » ne devienne un bouton.",
