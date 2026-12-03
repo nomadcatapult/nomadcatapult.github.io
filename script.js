@@ -159,19 +159,29 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     };
 
+    const scrollToProject = (project, behavior) => {
+      projectTrack.scrollTo({ left: project.offsetLeft, behavior });
+    };
+
+    const followProjectAnchor = () => {
+      if (!projectCarousel.matches) return;
+      const project = projects.find(panel => '#' + panel.id === window.location.hash);
+      if (project) scrollToProject(project, 'instant');
+    };
+
     pickerLinks.forEach((link, index) => {
       link.addEventListener('click', event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        projectTrack.scrollTo({
-          left: projects[index].offsetLeft,
-          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-        });
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+        scrollToProject(projects[index], motion);
       });
     });
 
     projectTrack.addEventListener('scroll', updateProjectPicker, { passive: true });
     projectCarousel.addEventListener('change', updateProjectPicker);
+    window.addEventListener('hashchange', followProjectAnchor);
+    window.requestAnimationFrame(followProjectAnchor);
     updateProjectPicker();
   }
 
