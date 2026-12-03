@@ -3614,7 +3614,7 @@ main > section {
   border: 0;
 }
 
-@media (max-width: 1280px) and (min-width: 769px) {
+@media (max-width: 1560px) and (min-width: 769px) {
   .main-header {
     padding-right: 1.7rem;
     padding-left: 1.7rem;
@@ -3687,6 +3687,14 @@ main > section {
 
   .nav-link {
     font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 1120px) {
+  .nav-menu {
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
 }
 
@@ -3864,6 +3872,105 @@ main > section {
 .canvas-promo-button.is-disabled {
   cursor: not-allowed;
   opacity: 0.56;
+}
+
+/* Nomad101 shares the promo layout with NomadCanvas. The artwork fades
+   into a solid copy area on desktop and sits below the copy on mobile. */
+.nomad101-promo {
+  --atlas-surface: #f7ead0;
+  --atlas-heading: #243627;
+  --atlas-copy: #3b4937;
+  --atlas-button: #31543b;
+  --atlas-button-text: #fff7df;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: 23rem;
+  padding: 2rem 0;
+  background: var(--atlas-surface);
+}
+
+html[data-theme='dark'] .nomad101-promo {
+  --atlas-surface: #18231d;
+  --atlas-heading: #f8edce;
+  --atlas-copy: #e5dbbd;
+  --atlas-button: #d1e5a3;
+  --atlas-button-text: #192319;
+}
+
+.nomad101-promo-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 64%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  mask-image: linear-gradient(to right, transparent 20%, #000 58%);
+}
+
+html[data-theme='dark'] .nomad101-promo-art {
+  filter: brightness(0.84);
+}
+
+.nomad101-promo .nomadcanvas-promo-content {
+  max-width: min(27rem, 47%);
+}
+
+.nomad101-promo .chapter-title {
+  margin-bottom: 0.8rem;
+  color: var(--atlas-heading);
+}
+
+.nomad101-promo .nomadcanvas-promo-description {
+  margin-top: 0;
+  color: var(--atlas-copy);
+}
+
+.nomad101-promo .nomadcanvas-promo-actions {
+  margin-top: 1.5rem;
+}
+
+.nomad101-promo .canvas-promo-button {
+  background: var(--atlas-button);
+  color: var(--atlas-button-text);
+}
+
+.nomad101-promo .canvas-promo-button:focus-visible {
+  outline: 2px solid var(--atlas-heading);
+  outline-offset: 4px;
+}
+
+@media (max-width: 768px) {
+  .nomad101-promo {
+    min-height: 0;
+    padding: 2.75rem 0 0;
+  }
+
+  .nomad101-promo .nomadcanvas-promo-content {
+    max-width: 32rem;
+    padding: 0 0 0.5rem;
+  }
+
+  .nomad101-promo-art {
+    position: static;
+    width: 133%;
+    max-width: none;
+    height: clamp(10.5rem, 45vw, 16rem);
+    margin-left: -33%;
+    mask-image: linear-gradient(to bottom, transparent, #000 25%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nomad101-promo .canvas-promo-button {
+    transition: none;
+  }
+
+  .nomad101-promo .canvas-promo-button:not(.is-disabled):hover {
+    transform: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -5362,6 +5469,7 @@ html:lang(zh) .services-section .services-title {
 }
 
 .nomadcanvas-promo .chapter-title,
+.nomad101-promo .chapter-title,
 .contact-section .chapter-title {
   font-size: clamp(3rem, 4.5vw, 5.5rem);
   line-height: 0.9;
@@ -5450,6 +5558,7 @@ html:lang(zh) .services-section .services-title {
   }
 
   .nomadcanvas-promo .chapter-title,
+  .nomad101-promo .chapter-title,
   .contact-section .chapter-title {
     font-size: clamp(2.65rem, 10vw, 4rem);
     line-height: 0.94;
