@@ -4274,6 +4274,24 @@ html[data-theme='dark'] .services-scroller::-webkit-scrollbar-track {
   padding: 0.55rem 0.2rem 0.8rem;
 }
 
+@media (any-pointer: fine) {
+  .work-rail--grabbable,
+  .work-rail--grabbable :is(.work-item,.project-panel) {
+    cursor: grab;
+  }
+
+  .work-rail--dragging,
+  .work-rail--dragging :is(.work-item,.project-panel) {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .work-rail--dragging {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+}
+
 .work-rail::-webkit-scrollbar {
   height: 6px;
 }

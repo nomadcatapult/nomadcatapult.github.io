@@ -125,8 +125,79 @@ document.addEventListener('DOMContentLoaded', () => {
     updateArchiveYearParallax();
   }
 
+  const addMouseRailDrag = rail => {
+    const dragThreshold = 6;
+    let railPointer = null;
+    let completedMouseDrag = false;
+
+    // Let a normal press reach the card. Capture only once horizontal
+    // movement makes this a drag, so the usual card click still works.
+    rail.addEventListener('pointerdown', event => {
+      completedMouseDrag = false;
+      if (event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          !rail.classList.contains('work-rail--grabbable') ||
+          event.clientY >= rail.getBoundingClientRect().top + rail.clientTop + rail.clientHeight) return;
+      railPointer = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        scroll: rail.scrollLeft,
+        dragging: false
+      };
+    });
+
+    const endRailDrag = (event, completed = false) => {
+      if (!railPointer || railPointer.id !== event.pointerId) return;
+      completedMouseDrag = completed && railPointer.dragging;
+      railPointer = null;
+      rail.classList.remove('work-rail--dragging');
+    };
+
+    window.addEventListener('pointermove', event => {
+      if (!railPointer || railPointer.id !== event.pointerId) return;
+      if (!(event.buttons & 1)) {
+        endRailDrag(event);
+        return;
+      }
+      const delta = event.clientX - railPointer.x;
+      if (!railPointer.dragging) {
+        if (Math.abs(delta) < dragThreshold || Math.abs(delta) < Math.abs(event.clientY - railPointer.y)) return;
+        rail.setPointerCapture(event.pointerId);
+        railPointer.dragging = true;
+        rail.classList.add('work-rail--dragging');
+      }
+      rail.scrollLeft = railPointer.scroll - delta;
+    });
+    window.addEventListener('pointerup', event => endRailDrag(event, true), true);
+    window.addEventListener('pointercancel', endRailDrag);
+    rail.addEventListener('lostpointercapture', endRailDrag);
+
+    const preventRailSelection = event => {
+      if (railPointer) event.preventDefault();
+    };
+    rail.addEventListener('selectstart', preventRailSelection);
+    rail.addEventListener('dragstart', preventRailSelection);
+    rail.addEventListener('click', event => {
+      if (!completedMouseDrag || event.detail === 0 || (event.pointerType && event.pointerType !== 'mouse')) return;
+      completedMouseDrag = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    const updateGrab = () => rail.classList.toggle('work-rail--grabbable', rail.scrollWidth - rail.clientWidth > 24);
+    updateGrab();
+    if (typeof ResizeObserver !== 'undefined') {
+      const railResize = new ResizeObserver(updateGrab);
+      railResize.observe(rail);
+      [...rail.children].forEach(item => railResize.observe(item));
+    }
+    window.addEventListener('resize', updateGrab, { passive: true });
+    rail.addEventListener('scroll', updateGrab, { passive: true });
+  };
+
   const projectTrack = document.querySelector('.project-track');
   if (projectTrack) {
+    addMouseRailDrag(projectTrack);
     const projects = [...projectTrack.querySelectorAll('.project-panel')];
     const pickerLinks = [...document.querySelectorAll('.project-picker a')];
     const projectMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
@@ -685,6 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Ignore the tiny measurement difference caused by scrollbar/padding so
     // controls never appear as two disabled buttons when the rail fits.
     const hasOverflow = maxScrollLeft > 24;
+    workRail.classList.toggle('work-rail--grabbable', hasOverflow);
     const atStart = workRail.scrollLeft <= 8;
     const atEnd = workRail.scrollLeft >= maxScrollLeft - 8;
 
@@ -707,6 +779,9 @@ document.addEventListener('DOMContentLoaded', () => {
     workRailPrevious.addEventListener('click', () => scrollWorkRail(-1));
     workRailNext.addEventListener('click', () => scrollWorkRail(1));
     workRail.addEventListener('scroll', updateWorkRailControls, { passive: true });
+
+    addMouseRailDrag(workRail);
+
     workRail.addEventListener('keydown', event => {
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
