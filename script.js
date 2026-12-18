@@ -1798,6 +1798,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Active details modal project tracker
   let activeProjectId = null;
+  let refreshCollabAnimatedText = () => {};
 
   // Language requested through the URL, e.g. /?lang=fr — the /fr/ folder
   // redirects here, so both link shapes end up in the same place.
@@ -1882,6 +1883,7 @@ document.addEventListener('DOMContentLoaded', () => {
       populateModal(activeProjectId, lang);
     }
 
+    refreshCollabAnimatedText();
   };
 
   // Language buttons click events
@@ -1902,81 +1904,274 @@ document.addEventListener('DOMContentLoaded', () => {
     || (translations[browserLanguage] ? browserLanguage : 'en');
   setLanguage(initialLanguage);
 
-  // Collaboration switcher: text stays in normal, translatable markup.
+  // Collaboration format switcher
   const collabExplorer = document.querySelector('[data-collab-explorer]');
   if (collabExplorer) {
-    const section = collabExplorer.closest('.collab-section');
-    const tabs = [...collabExplorer.querySelectorAll('[role="tab"]')];
-    const panels = [...collabExplorer.querySelectorAll('[role="tabpanel"]')];
-    const backdrops = [...section.querySelectorAll('[data-collab-backdrop]')];
-    let active = Math.max(0, tabs.findIndex(tab => tab.classList.contains('is-active')));
-    let imageVersion = 0;
+    const collabSection = collabExplorer.closest('.collab-section');
+    const collabTabsShell = collabExplorer.querySelector('.collab-tabs-shell');
+    const collabTabList = collabExplorer.querySelector('[role="tablist"]');
+    const collabStage = collabExplorer.querySelector('.collab-stage');
+    const collabTabs = [...collabExplorer.querySelectorAll('[role="tab"]')];
+    const collabPanels = [...collabExplorer.querySelectorAll('[role="tabpanel"]')];
+    const collabBackdrops = [...(collabSection?.querySelectorAll('[data-collab-backdrop]') || [])];
+    let activeCollabIndex = Math.max(0, collabTabs.findIndex(tab => tab.classList.contains('is-active')));
+    let collabLeavingTimer = null;
+    let collabShellTimer = null;
+    let collabTextGlassTimer = null;
+    let collabTextRestoreTimer = null;
+    const collabAnimatedTextSelector = '.collab-type, .collab-desc, .collab-facts dd';
 
-    const warm = image => {
-      if (!image) return Promise.resolve();
-      image.loading = 'eager';
-      return typeof image.decode === 'function' ? image.decode().catch(() => {}) : Promise.resolve();
+    const positionCollabIndicator = (index = activeCollabIndex) => {
+      const activeTab = collabTabs[index];
+      if (!collabTabList || !activeTab) return;
+
+      collabTabList.style.setProperty('--collab-indicator-x', `${activeTab.offsetLeft}px`);
+      collabTabList.style.setProperty('--collab-indicator-width', `${activeTab.offsetWidth}px`);
     };
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(entries => {
+
+    const warmCollabPanel = (index) => {
+      const image = collabBackdrops[index];
+      if (image && !image.complete && typeof image.decode === 'function') {
+        image.decode().catch(() => {});
+      }
+    };
+
+    const preloadCollabBackdrops = () => {
+      collabBackdrops.forEach(image => {
+        image.loading = 'eager';
+        if (!image.complete && typeof image.decode === 'function') {
+          image.decode().catch(() => {});
+        }
+      });
+    };
+
+    if ('IntersectionObserver' in window && collabSection) {
+      const collabPreloadObserver = new IntersectionObserver(entries => {
         if (!entries.some(entry => entry.isIntersecting)) return;
-        backdrops.forEach(warm);
-        observer.disconnect();
+        preloadCollabBackdrops();
+        collabPreloadObserver.disconnect();
       }, { rootMargin: '600px 0px' });
-      observer.observe(section);
+      collabPreloadObserver.observe(collabSection);
     } else {
-      backdrops.forEach(warm);
+      preloadCollabBackdrops();
     }
 
-    const showBackdrop = async index => {
-      const version = ++imageVersion;
-      const image = backdrops[index];
-      await warm(image);
-      if (version !== imageVersion || !image?.naturalWidth || image.classList.contains('is-active')) return;
-      backdrops.forEach(candidate => candidate.classList.remove('is-active'));
-      image.classList.add('is-active');
+    const splitCollabTextIntoCharacters = (element) => {
+      const existingAccessibleText = element.querySelector('.collab-accessible-text')?.textContent;
+      const text = (existingAccessibleText || element.textContent).replace(/\s+/g, ' ').trim();
+      if (!text) return;
+
+      element.removeAttribute('aria-label');
+      const accessibleText = document.createElement('span');
+      accessibleText.className = 'collab-accessible-text';
+      accessibleText.textContent = text;
+
+      const animatedText = document.createElement('span');
+      animatedText.className = 'collab-animated-text';
+      animatedText.setAttribute('aria-hidden', 'true');
+      // The visual copy exists only during our own transition. Keeping it out
+      // of page translation prevents single letters such as "i" being treated
+      // as standalone words, while the complete semantic sentence above stays
+      // available to browser translation.
+      animatedText.setAttribute('translate', 'no');
+      const fragment = document.createDocumentFragment();
+      const characters = [];
+      const hasWhitespace = /\s/.test(text);
+      const tokens = hasWhitespace ? text.split(/(\s+)/) : Array.from(text);
+      const delayStep = element.classList.contains('collab-desc')
+        ? 6
+        : element.classList.contains('collab-type')
+          ? 28
+          : 14;
+
+      tokens.forEach(token => {
+        if (!token) return;
+
+        if (/^\s+$/.test(token)) {
+          const space = document.createElement('span');
+          space.className = 'collab-space';
+          space.setAttribute('aria-hidden', 'true');
+          space.textContent = token;
+          fragment.append(space);
+          return;
+        }
+
+        const word = document.createElement('span');
+        word.className = 'collab-word';
+        word.setAttribute('aria-hidden', 'true');
+
+        Array.from(token).forEach(character => {
+          const characterSpan = document.createElement('span');
+          characterSpan.className = 'collab-char';
+          characterSpan.textContent = character;
+          characterSpan.style.setProperty(
+            '--collab-char-delay',
+            `${Math.min(characters.length * delayStep, 720)}ms`
+          );
+          characters.push(characterSpan);
+          word.append(characterSpan);
+        });
+
+        fragment.append(word);
+      });
+
+      const characterCount = characters.length;
+      characters.forEach((characterSpan, characterIndex) => {
+        characterSpan.style.setProperty(
+          '--collab-char-exit-delay',
+          `${Math.min((characterCount - characterIndex - 1) * 2, 160)}ms`
+        );
+      });
+
+      animatedText.append(fragment);
+      element.replaceChildren(accessibleText, animatedText);
     };
 
-    const activate = (index, focus = false) => {
-      if (!tabs[index] || !panels[index]) return;
-      if (index !== active) {
-        active = index;
-        collabExplorer.classList.add('has-switched');
-        tabs.forEach((tab, i) => {
-          const selected = i === index;
-          tab.classList.toggle('is-active', selected);
-          tab.setAttribute('aria-selected', String(selected));
-          tab.tabIndex = selected ? 0 : -1;
-        });
-        panels.forEach((panel, i) => {
-          const selected = i === index;
-          panel.classList.toggle('is-active', selected);
-          panel.setAttribute('aria-hidden', String(!selected));
-          panel.tabIndex = selected ? 0 : -1;
-          panel.inert = !selected;
-        });
-        void showBackdrop(index);
+    const restoreCollabText = (element) => {
+      const accessibleText = element.querySelector('.collab-accessible-text');
+      if (!accessibleText) return;
+      element.textContent = accessibleText.textContent || '';
+    };
+
+    const restoreCollabPanelText = (panel) => {
+      panel?.querySelectorAll(collabAnimatedTextSelector).forEach(restoreCollabText);
+    };
+
+    refreshCollabAnimatedText = () => {
+      window.clearTimeout(collabTextRestoreTimer);
+      collabPanels.forEach(restoreCollabPanelText);
+      window.requestAnimationFrame(() => positionCollabIndicator(activeCollabIndex));
+    };
+
+    refreshCollabAnimatedText();
+
+    const activateCollabPanel = (index, moveFocus = false) => {
+      if (index < 0 || index >= collabTabs.length) return;
+
+      if (index === activeCollabIndex) {
+        positionCollabIndicator(index);
+        if (moveFocus) collabTabs[index].focus();
+        return;
       }
-      if (focus) tabs[index].focus();
+
+      const previousIndex = activeCollabIndex;
+      const direction = index > previousIndex ? 'forward' : 'backward';
+      if (collabSection) collabSection.dataset.collabDirection = direction;
+      collabExplorer.classList.add('has-switched');
+
+      window.clearTimeout(collabLeavingTimer);
+      window.clearTimeout(collabShellTimer);
+      window.clearTimeout(collabTextGlassTimer);
+      window.clearTimeout(collabTextRestoreTimer);
+      collabPanels.forEach(panel => {
+        panel.classList.remove('is-leaving');
+        restoreCollabPanelText(panel);
+      });
+      collabBackdrops.forEach(backdrop => backdrop.classList.remove('is-leaving'));
+
+      if (!reducedMotion) {
+        [collabPanels[previousIndex], collabPanels[index]].forEach(panel => {
+          panel?.querySelectorAll(collabAnimatedTextSelector)
+            .forEach(splitCollabTextIntoCharacters);
+        });
+      }
+
+      if (collabTabsShell) {
+        collabTabsShell.classList.remove('is-moving');
+        void collabTabsShell.offsetWidth;
+        collabTabsShell.classList.add('is-moving');
+        collabShellTimer = window.setTimeout(() => {
+          collabTabsShell.classList.remove('is-moving');
+        }, 700);
+      }
+
+      if (collabStage) {
+        collabStage.classList.remove('is-text-changing');
+        void collabStage.offsetWidth;
+        collabStage.classList.add('is-text-changing');
+        collabTextGlassTimer = window.setTimeout(() => {
+          collabStage.classList.remove('is-text-changing');
+        }, 1140);
+      }
+
+      collabPanels[previousIndex]?.classList.add('is-leaving');
+      collabBackdrops[previousIndex]?.classList.add('is-leaving');
+
+      collabTabs.forEach((tab, tabIndex) => {
+        const isActive = tabIndex === index;
+        tab.classList.toggle('is-active', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
+        tab.tabIndex = isActive ? 0 : -1;
+      });
+
+      collabPanels.forEach((panel, panelIndex) => {
+        const isActive = panelIndex === index;
+        panel.classList.toggle('is-active', isActive);
+        panel.setAttribute('aria-hidden', String(!isActive));
+        panel.tabIndex = isActive ? 0 : -1;
+        panel.inert = !isActive;
+      });
+
+      collabBackdrops.forEach((backdrop, backdropIndex) => {
+        backdrop.classList.toggle('is-active', backdropIndex === index);
+      });
+
+      activeCollabIndex = index;
+      warmCollabPanel(index);
+      positionCollabIndicator(index);
+
+      collabLeavingTimer = window.setTimeout(() => {
+        collabPanels[previousIndex]?.classList.remove('is-leaving');
+        collabBackdrops[previousIndex]?.classList.remove('is-leaving');
+      }, 1500);
+
+      // Return to translation-friendly, unsplit text as soon as the staggered
+      // character transition is complete. The rendered design is unchanged.
+      collabTextRestoreTimer = window.setTimeout(() => {
+        restoreCollabPanelText(collabPanels[previousIndex]);
+        restoreCollabPanelText(collabPanels[index]);
+      }, reducedMotion ? 0 : 1900);
+
+      if (moveFocus) {
+        collabTabs[index].focus();
+      }
     };
 
-    panels.forEach((panel, i) => { panel.inert = i !== active; });
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(index));
-      tab.addEventListener('pointerenter', () => warm(backdrops[index]), { passive: true });
-      tab.addEventListener('keydown', event => {
-        let next;
-        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-        else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-        else if (event.key === 'Home') next = 0;
-        else if (event.key === 'End') next = tabs.length - 1;
-        else return;
+    collabTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateCollabPanel(index));
+      tab.addEventListener('pointerenter', () => warmCollabPanel(index), { passive: true });
+      tab.addEventListener('focus', () => warmCollabPanel(index));
+
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = index;
+
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % collabTabs.length;
+        if (event.key === 'ArrowLeft') nextIndex = (index - 1 + collabTabs.length) % collabTabs.length;
+        if (event.key === 'Home') nextIndex = 0;
+        if (event.key === 'End') nextIndex = collabTabs.length - 1;
+        if (nextIndex === index && !['Home', 'End'].includes(event.key)) return;
+
         event.preventDefault();
-        activate(next, true);
+        activateCollabPanel(nextIndex, true);
       });
     });
-  }
 
+    collabPanels.forEach((panel, panelIndex) => {
+      panel.inert = panelIndex !== activeCollabIndex;
+    });
+    positionCollabIndicator(activeCollabIndex);
+    warmCollabPanel(activeCollabIndex);
+
+    if ('ResizeObserver' in window && collabTabList) {
+      const collabIndicatorObserver = new ResizeObserver(() => {
+        positionCollabIndicator(activeCollabIndex);
+      });
+      collabIndicatorObserver.observe(collabTabList);
+      collabTabs.forEach(tab => collabIndicatorObserver.observe(tab));
+    }
+
+    document.fonts?.ready.then(() => positionCollabIndicator(activeCollabIndex));
+  }
 
   // 5b. People rail — fall back to the initials badge while a portrait
   // file is still missing, instead of a broken-image icon.
