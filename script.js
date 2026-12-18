@@ -1929,11 +1929,36 @@ document.addEventListener('DOMContentLoaded', () => {
       collabTabList.style.setProperty('--collab-indicator-width', `${activeTab.offsetWidth}px`);
     };
 
-    const warmCollabPanel = (index) => {
-      const image = collabBackdrops[index];
-      if (image && !image.complete && typeof image.decode === 'function') {
-        image.decode().catch(() => {});
+    const warmCollabPanel = index => {
+      const next = collabBackdrops[index];
+      if (!next) return;
+      next.loading = 'eager';
+      if (!(next.complete && next.naturalWidth)) next.decode?.().catch(() => {});
+    };
+
+    let collabBackdropRequest = 0;
+    let collabBackdropTransition = Promise.resolve();
+    const showCollabBackdrop = async index => {
+      const request = ++collabBackdropRequest;
+      const next = collabBackdrops[index];
+      if (!next) return;
+      next.loading = 'eager';
+      if (typeof next.decode === 'function' && !(next.complete && next.naturalWidth)) {
+        try { await next.decode(); } catch { return; }
       }
+      if (!next.naturalWidth || request !== collabBackdropRequest) return;
+      await collabBackdropTransition;
+      if (request !== collabBackdropRequest) return;
+      const current = collabBackdrops.find(image => image.classList.contains('is-active'));
+      if (current === next) return;
+      if (current && !reducedMotion) current.classList.add('is-leaving');
+      current?.classList.remove('is-active');
+      next.classList.add('is-active');
+      if (!current || reducedMotion) return;
+      // Keep a decoded opaque image underneath, and let each reveal finish.
+      const animation = current.getAnimations?.().find(item => item.animationName === 'collab-backdrop-glass-out');
+      collabBackdropTransition = (animation ? animation.finished.catch(() => {}) : Promise.resolve())
+        .then(() => current.classList.remove('is-leaving'));
     };
 
     const preloadCollabBackdrops = () => {
@@ -2067,7 +2092,6 @@ document.addEventListener('DOMContentLoaded', () => {
         panel.classList.remove('is-leaving');
         restoreCollabPanelText(panel);
       });
-      collabBackdrops.forEach(backdrop => backdrop.classList.remove('is-leaving'));
 
       if (!reducedMotion) {
         [collabPanels[previousIndex], collabPanels[index]].forEach(panel => {
@@ -2095,7 +2119,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       collabPanels[previousIndex]?.classList.add('is-leaving');
-      collabBackdrops[previousIndex]?.classList.add('is-leaving');
 
       collabTabs.forEach((tab, tabIndex) => {
         const isActive = tabIndex === index;
@@ -2112,17 +2135,12 @@ document.addEventListener('DOMContentLoaded', () => {
         panel.inert = !isActive;
       });
 
-      collabBackdrops.forEach((backdrop, backdropIndex) => {
-        backdrop.classList.toggle('is-active', backdropIndex === index);
-      });
-
       activeCollabIndex = index;
-      warmCollabPanel(index);
+      void showCollabBackdrop(index);
       positionCollabIndicator(index);
 
       collabLeavingTimer = window.setTimeout(() => {
         collabPanels[previousIndex]?.classList.remove('is-leaving');
-        collabBackdrops[previousIndex]?.classList.remove('is-leaving');
       }, 1500);
 
       // Return to translation-friendly, unsplit text as soon as the staggered
@@ -2319,7 +2337,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fr: "Trois minutes de contenu scénique ouvrant la convention des concessionnaires LADA et présentant la plateforme de marque ainsi que la nouvelle gamme. Le système visuel repose sur des véhicules en wireframe néon, des environnements routiers de traînées lumineuses, une carte nationale du réseau de concessionnaires et des séquences d’énergie abstraites, mêlant animation CG classique et plans générés par IA. Une équipe de trois personnes — un directeur artistique et animateur principal, un second motion designer et un monteur — a assuré la livraison sur un calendrier de convention très serré."
       }
     },
-    'work-turandot': {"category":{"en":"Stage Visuals · 2019","ru":"Сценическое видео · 2019","zh":"舞台影像 · 2019","ja":"舞台映像 · 2019","fr":"Vidéo scénique · 2019"},"title":{"en":"Turandot · AES+F","ru":"«Турандот» · AES+F","zh":"《图兰朵》· AES+F","ja":"『トゥーランドット』· AES+F","fr":"Turandot · AES+F"},"role":{"en":"Compositing & Lighting","ru":"Композитинг и свет","zh":"合成与灯光","ja":"コンポジット／ライティング","fr":"Compositing et éclairage"},"client":{"en":"AES+F · Opera stage visuals","ru":"AES+F · сценическое видео для оперы","zh":"AES+F · 歌剧舞台影像","ja":"AES+F · オペラの舞台映像","fr":"AES+F · Visuels scéniques d’opéra"},"tools":"Houdini","desc":{"en":"Selected shots by Pavel Khaidarov from the stage visuals created by AES+F for Puccini’s Turandot, directed by Fabio Cherstich and premiered at Teatro Massimo in Palermo in 2019.","ru":"Кадры, над которыми Павел Хайдаров работал в команде AES+F для оперы Пуччини «Турандот». Режиссёр Фабио Керстич, премьера в театре Массимо в Палермо в 2019 году.","zh":"帕维尔·海达罗夫参与制作的舞台影像选段。舞台影像由 AES+F 为普契尼歌剧《图兰朵》制作；法比奥·凯尔斯蒂奇执导，2019 年在巴勒莫马西莫剧院首演。","ja":"プッチーニのオペラ『トゥーランドット』のためにAES+Fが制作した舞台映像から、パヴェル・ハイダロフ参加カットを抜粋。ファビオ・ケルスティク演出、2019年パレルモのマッシモ劇場で初演。","fr":"Extraits des visuels scéniques d’AES+F auxquels Pavel Khaidarov a contribué pour Turandot de Puccini, mis en scène par Fabio Cherstich et créé au Teatro Massimo de Palerme en 2019."},"videos":[{"url":"assets/turandot/excerpt.mp4","thumb":"assets/turandot/cover.jpg"}],"stillsHeading":{"en":"Selected frames","ru":"Кадры","zh":"精选画面","ja":"場面写真","fr":"Images choisies"},"stills":[{"src":"assets/turandot/city.jpg","label":{"en":"Futuristic Beijing","ru":"Пекин будущего","zh":"未来北京","ja":"未来の北京","fr":"Pékin futuriste"}},{"src":"assets/turandot/paradise.jpg","label":{"en":"Paradise","ru":"Рай","zh":"天堂","ja":"パラダイス","fr":"Paradis"}},{"src":"assets/turandot/stage-day.jpg","label":{"en":"City projections · Bologna","ru":"Проекции города · Болонья","zh":"城市投影 · 博洛尼亚","ja":"都市の映像投影 · ボローニャ","fr":"Projections de la ville · Bologne"}},{"src":"assets/turandot/stage.jpg","label":{"en":"On stage · Bologna","ru":"На сцене · Болонья","zh":"舞台实景 · 博洛尼亚","ja":"舞台 · ボローニャ","fr":"Sur scène · Bologne"}}],"credit":{"en":"Stage visuals by ","ru":"Сценическое видео: ","zh":"舞台影像：","ja":"舞台映像：","fr":"Visuels scéniques : "},"creditLabel":"AES+F","creditUrl":"https://aesf.art/projects/turandot-2070/","contributorsHeading":{"en":"Project credits","ru":"Над проектом","zh":"项目人员","ja":"制作クレジット","fr":"Équipe du projet"},"contributors":[{"name":{"en":"Pavel Khaidarov","ru":"Павел Хайдаров","zh":"Pavel Khaidarov","ja":"Pavel Khaidarov","fr":"Pavel Khaidarov"},"role":{"en":"Compositing & Lighting","ru":"Композитинг и свет","zh":"合成与灯光","ja":"コンポジット／ライティング","fr":"Compositing et éclairage"},"photo":"assets/images/team-pavel.jpg"}],"creditInOverview":true},
+    'work-turandot': {"category":{"en":"Stage Visuals · 2019","ru":"Сценическое видео · 2019","zh":"舞台影像 · 2019","ja":"舞台映像 · 2019","fr":"Vidéo scénique · 2019"},"title":{"en":"Turandot · AES+F","ru":"«Турандот» · AES+F","zh":"《图兰朵》· AES+F","ja":"『トゥーランドット』· AES+F","fr":"Turandot · AES+F"},"role":{"en":"Compositing & Houdini Artist","ru":"Композитинг и Houdini","zh":"合成与 Houdini 艺术家","ja":"コンポジット／Houdini アーティスト","fr":"Artiste compositing et Houdini"},"client":{"en":"AES+F · Opera stage visuals","ru":"AES+F · сценическое видео для оперы","zh":"AES+F · 歌剧舞台影像","ja":"AES+F · オペラの舞台映像","fr":"AES+F · Visuels scéniques d’opéra"},"tools":"Houdini","desc":{"en":"Selected shots by Pavel Khaidarov from the stage visuals created by AES+F for Puccini’s Turandot, directed by Fabio Cherstich and premiered at Teatro Massimo in Palermo in 2019.","ru":"Кадры, над которыми Павел Хайдаров работал в команде AES+F для оперы Пуччини «Турандот». Режиссёр Фабио Керстич, премьера в театре Массимо в Палермо в 2019 году.","zh":"帕维尔·海达罗夫参与制作的舞台影像选段。舞台影像由 AES+F 为普契尼歌剧《图兰朵》制作；法比奥·凯尔斯蒂奇执导，2019 年在巴勒莫马西莫剧院首演。","ja":"プッチーニのオペラ『トゥーランドット』のためにAES+Fが制作した舞台映像から、パヴェル・ハイダロフ参加カットを抜粋。ファビオ・ケルスティク演出、2019年パレルモのマッシモ劇場で初演。","fr":"Extraits des visuels scéniques d’AES+F auxquels Pavel Khaidarov a contribué pour Turandot de Puccini, mis en scène par Fabio Cherstich et créé au Teatro Massimo de Palerme en 2019."},"videos":[{"url":"assets/turandot/excerpt.mp4","thumb":"assets/turandot/cover.jpg"}],"stillsHeading":{"en":"Selected frames","ru":"Кадры","zh":"精选画面","ja":"場面写真","fr":"Images choisies"},"stills":[{"src":"assets/turandot/city.jpg","label":{"en":"Futuristic Beijing","ru":"Пекин будущего","zh":"未来北京","ja":"未来の北京","fr":"Pékin futuriste"}},{"src":"assets/turandot/paradise.jpg","label":{"en":"Paradise","ru":"Рай","zh":"天堂","ja":"パラダイス","fr":"Paradis"}},{"src":"assets/turandot/stage-day.jpg","label":{"en":"City projections · Bologna","ru":"Проекции города · Болонья","zh":"城市投影 · 博洛尼亚","ja":"都市の映像投影 · ボローニャ","fr":"Projections de la ville · Bologne"}},{"src":"assets/turandot/stage.jpg","label":{"en":"On stage · Bologna","ru":"На сцене · Болонья","zh":"舞台实景 · 博洛尼亚","ja":"舞台 · ボローニャ","fr":"Sur scène · Bologne"}}],"credit":{"en":"Stage visuals by ","ru":"Сценическое видео: ","zh":"舞台影像：","ja":"舞台映像：","fr":"Visuels scéniques : "},"creditLabel":"AES+F","creditUrl":"https://aesf.art/projects/turandot-2070/","contributorsHeading":{"en":"Project credits","ru":"Над проектом","zh":"项目人员","ja":"制作クレジット","fr":"Équipe du projet"},"contributors":[{"name":{"en":"Pavel Khaidarov","ru":"Павел Хайдаров","zh":"Pavel Khaidarov","ja":"Pavel Khaidarov","fr":"Pavel Khaidarov"},"role":{"en":"Compositing & Houdini Artist","ru":"Композитинг и Houdini","zh":"合成与 Houdini 艺术家","ja":"コンポジット／Houdini アーティスト","fr":"Artiste compositing et Houdini"},"photo":"assets/images/team-pavel.jpg"}],"creditInOverview":true},
     'work-vuzova': {"category": {"en": "Motion Design", "ru": "Моушн-дизайн", "zh": "动态设计", "ja": "モーションデザイン", "fr": "Motion design"}, "title": {"en": "Olga Vuzova: Colleges", "ru": "Ольга Вузова. Колледжи", "zh": "Olga Vuzova：职业院校", "ja": "オリガ・ヴーゾワ：職業教育", "fr": "Olga Vuzova : les établissements professionnels"}, "role": {"en": "Season graphics package", "ru": "Графическое оформление сезона", "zh": "整季视觉包装", "ja": "シーズンの映像グラフィックス", "fr": "Habillage graphique de la saison"}, "client": {"en": "Educational reality series", "ru": "Образовательное реалити", "zh": "教育类真人秀", "ja": "教育リアリティ番組", "fr": "Téléréalité éducative"}, "tools": "After Effects", "desc": {"en": "We created the opening titles, transitions, story graphics, infographics and end credits for 10 episodes in 10 cities, coordinating graphics delivery with the partner agency’s post-production team.", "ru": "Подготовили заставку, переходы, сюжетную графику, инфографику и финальные титры для 10 выпусков в 10 городах. Согласовывали материалы с командой постпродакшна партнёрского агентства.", "zh": "为 10 座城市的 10 集节目制作片头、转场、叙事画面、信息图和片尾字幕，并与合作机构的后期制作团队协调交付。", "ja": "10都市を巡る全10話のオープニング、トランジション、演出用グラフィックス、インフォグラフィック、エンドクレジットを制作し、協力会社のポストプロダクションチームと納品を調整しました。", "fr": "Nous avons créé le générique d’ouverture, les transitions, les inserts, les infographies et le générique de fin pour 10 épisodes dans 10 villes, en coordination avec l’équipe de postproduction de l’agence partenaire."}, "videos": [{"url": "assets/vuzova/opening.mp4", "thumb": "assets/vuzova/cover.jpg"}], "stillsHeading": {"en": "Episode graphics", "ru": "Графика в выпусках", "zh": "节目画面", "ja": "各話のグラフィックス", "fr": "Graphismes à l’écran"}, "stills": [{"src": "assets/vuzova/map.jpg", "label": {"en": "Kaluga map", "ru": "Карта · Калуга", "zh": "卡卢加地图", "ja": "カルーガの地図", "fr": "Carte de Kalouga"}}, {"src": "assets/vuzova/flashback.jpg", "label": {"en": "Historical insert", "ru": "Историческая перебивка", "zh": "历史插画", "ja": "歴史インサート", "fr": "Insert historique"}}, {"src": "assets/vuzova/segment.jpg", "label": {"en": "Segment graphics", "ru": "Графика рубрики", "zh": "栏目图形", "ja": "コーナーグラフィックス", "fr": "Habillage de rubrique"}}, {"src": "assets/vuzova/live-action.jpg", "label": {"en": "Graphics over footage", "ru": "Графика в кадре", "zh": "实拍画面叠加", "ja": "実写に重ねたグラフィックス", "fr": "Graphismes sur images réelles"}}], "contributorsHeading": {"en": "Project credits", "ru": "Над проектом", "zh": "项目人员", "ja": "制作クレジット", "fr": "Équipe du projet"}, "contributors": [{"photo": "assets/images/team-pavel.jpg", "name": {"en": "Pavel Khaidarov", "ru": "Павел Хайдаров", "zh": "Pavel Khaidarov", "ja": "Pavel Khaidarov", "fr": "Pavel Khaidarov"}, "role": {"en": "Motion Graphics", "ru": "Графика и моушн-дизайн", "zh": "动态视觉设计", "ja": "モーショングラフィックス", "fr": "Motion design"}}, {"photo": "assets/images/team-narek.jpg", "name": {"en": "Narek Khachaturyan", "ru": "Нарек Хачатурян", "zh": "Narek Khachaturyan", "ja": "Narek Khachaturyan", "fr": "Narek Khachaturyan"}, "role": {"en": "Post-production Producer", "ru": "Продюсер постпродакшна", "zh": "后期制作制片人", "ja": "ポストプロダクション・プロデューサー", "fr": "Producteur de postproduction"}}], "credit": {"en": "Graphics for ", "ru": "Графика для ", "zh": "视觉制作：", "ja": "グラフィックス制作：", "fr": "Graphismes pour "}, "creditSuffix": {"en": " · Olga Vuzova: Colleges, Season 4", "ru": " · «Ольга Вузова. Колледжи», 4-й сезон", "zh": " · Olga Vuzova：职业院校，第4季", "ja": " · 『オリガ・ヴーゾワ』職業教育編 シーズン4", "fr": " · Olga Vuzova : les établissements professionnels, saison 4"}, "creditUrl": "https://en.shkulevholding.ru", "creditLabel": "Shkulev Holding"},
     'work-comet': {
       category: { en: "CGI", ru: "CGI", zh: "CGI", ja: "CGI", fr: "CGI" },

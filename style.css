@@ -1253,32 +1253,12 @@ section[id] {
 .collab-backdrop.is-leaving {
   z-index: 2;
   opacity: 0;
-  transform: scale(1.02);
-  filter: blur(var(--collab-backdrop-blur)) saturate(0.92);
-  animation: collab-backdrop-glass-out 1.4s cubic-bezier(0.25, 0.55, 0.45, 1) both;
+  animation: collab-backdrop-glass-out 760ms cubic-bezier(0.42, 0, 0.34, 1) both;
 }
 
 @keyframes collab-backdrop-glass-out {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0) saturate(1);
-  }
-  22% {
-    opacity: 0.88;
-    transform: scale(1.004);
-    filter: blur(calc(var(--collab-backdrop-blur) * 0.25)) saturate(0.99);
-  }
-  58% {
-    opacity: 0.46;
-    transform: scale(1.012);
-    filter: blur(calc(var(--collab-backdrop-blur) * 0.5625)) saturate(0.96);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.02);
-    filter: blur(var(--collab-backdrop-blur)) saturate(0.92);
-  }
+  from { opacity: 1; transform: none; filter: blur(0) saturate(1) brightness(1); }
+  to { opacity: 0; transform: none; filter: blur(12px) saturate(0.92) brightness(1); }
 }
 
 .collab-section-scrim {
