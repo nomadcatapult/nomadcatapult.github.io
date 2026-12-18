@@ -4276,12 +4276,12 @@ html[data-theme='dark'] .services-scroller::-webkit-scrollbar-track {
 
 @media (any-pointer: fine) {
   .work-rail--grabbable,
-  .work-rail--grabbable :is(.work-item,.project-panel) {
+  .work-rail--grabbable :is(.work-item,.project-panel,.service-card) {
     cursor: grab;
   }
 
   .work-rail--dragging,
-  .work-rail--dragging :is(.work-item,.project-panel) {
+  .work-rail--dragging :is(.work-item,.project-panel,.service-card) {
     cursor: grabbing;
     user-select: none;
   }
@@ -5698,3 +5698,33 @@ html:lang(zh) .services-section .services-title {
 .modal-case-credit-line {margin-top:.85rem;line-height:1.45}
 .modal-case-credit-line a {color:inherit;text-decoration:underline;text-underline-offset:.16em}
 .modal-case-stills {padding:0} .modal-case-contributors {padding-inline:0;padding-bottom:0}
+
+/* Bring the portfolio directly after the studio positioning and preserve
+   the fixed-header clearance on direct links to an individual case. */
+.positioning-section {
+  padding-block: clamp(2rem, 4vw, 3.75rem);
+}
+.positioning-section .positioning-grid {
+  gap: clamp(1.25rem, 3vw, 2.75rem);
+}
+.positioning-section .editorial-motto {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+.positioning-section .lead-text {
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  margin-bottom: 0.65rem;
+}
+.work-item[id] {
+  scroll-margin-top: var(--section-anchor-offset);
+}
+
+.work-vfx-link {
+  display: table;
+  margin: 1.5rem auto 0;
+  color: var(--text-main);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+.work-vfx-link:hover {
+  color: var(--accent-color);
+}

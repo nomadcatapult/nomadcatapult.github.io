@@ -45,7 +45,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@700;800;900&family=Inter:wght@300;400;500;600;800;900&family=Noto+Sans+SC:wght@800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=20261218-vuzova-case">
+  <link rel="stylesheet" href="style.css?v=20261219-showcase-turandot">
 </head>
 <body>
   <!-- Easter Egg Cat -->
@@ -85,9 +85,9 @@
     <nav class="nav-menu" id="nav-menu">
       <ul>
         <li><a href="#hero" class="nav-link active" id="nav-link-hero" data-i18n="nav_home">Home</a></li>
-        <li><a href="#services" class="nav-link" id="nav-link-services" data-i18n="nav_services">Services</a></li>
-        <li><a href="#work" class="nav-link" id="nav-link-work" data-i18n="nav_work">Selected Work</a></li>
+        <li><a href="#work" class="nav-link" id="nav-link-work" data-i18n="nav_work">Visual Showcase</a></li>
         <li><a href="#before-after" class="nav-link" id="nav-link-slider" data-i18n="nav_vfx">VFX Showcase</a></li>
+        <li><a href="#services" class="nav-link" id="nav-link-services" data-i18n="nav_services">Services</a></li>
         <li><a href="#collab" class="nav-link" id="nav-link-collab" data-i18n="nav_collab">How We Work</a></li>
         <li><a href="#archive" class="nav-link" id="nav-link-archive" data-i18n="nav_archive">Archive</a></li>
         <li><a href="#nomad-projects" class="nav-link" id="nav-link-nomad-projects">Nomad Projects</a></li>
@@ -161,98 +161,6 @@
             </p>
           </div>
         </div>
-
-        <!-- AI Orchestration Banner -->
-        <div class="agent-orchestration-banner">
-          <span class="banner-accent" data-i18n="banner_accent">// AI ORCHESTRATION</span>
-          <p class="banner-quote" data-i18n="banner_quote">
-            "While today's AI agents can generate content, only artists with 10+ years of production experience can orchestrate hundreds of agents efficiently and correctly to deliver human taste, precision, and craft."
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Services Section -->
-    <section class="services-section" id="services">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-tag" data-i18n="services_tag">What We Launch</span>
-          <h2 class="section-title services-title" data-i18n="services_title">Visual Capabilities</h2>
-        </div>
-      </div>
-
-      <!-- The scroller sits outside .container so the strip runs edge to edge
-           instead of being clipped by the centered column. Its inline padding
-           keeps the first and last card aligned with the container. -->
-      <div class="services-scroller">
-        <div class="services-grid">
-          <div class="service-card" id="service-motion">
-            <div class="service-icon">
-              <!-- Custom stylized SVG icons -->
-              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <circle cx="12" cy="12" r="9"/>
-                <path d="M12 3v18M3 12h18"/>
-                <path d="M12 12l5.5-5.5M12 12l-5.5 5.5"/>
-              </svg>
-            </div>
-            <h3 class="service-name" data-i18n="service_motion_title">Motion Design</h3>
-            <p class="service-desc" data-i18n="service_motion_desc">Dynamic animated graphics, bold 3D typography, explainers, commercial titles, and high-impact social cutdowns.</p>
-          </div>
-
-          <div class="service-card" id="service-cgi">
-            <div class="service-icon">
-              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
-                <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/>
-              </svg>
-            </div>
-            <h3 class="service-name" data-i18n="service_cgi_title">3D / CGI</h3>
-            <p class="service-desc" data-i18n="service_cgi_desc">High-end product visual renders, atmospheric look development, stylized abstract scenes, and animated commercial visual loops.</p>
-          </div>
-
-          <div class="service-card" id="service-cleanup">
-            <div class="service-icon">
-              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
-                <path d="M22 4L12 14.01l-3-3"/>
-              </svg>
-            </div>
-            <h3 class="service-name" data-i18n="service_cleanup_title">Compositing & Cleanup</h3>
-            <p class="service-desc" data-i18n="service_cleanup_desc">Production-grade wire removals, object removal, screen replacements, camera tracking, and seamless visual integration.</p>
-          </div>
-
-          <div class="service-card" id="service-ai">
-            <div class="service-icon">
-              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
-              </svg>
-            </div>
-            <h3 class="service-name" data-i18n="service_ai_title">AI-Assisted Visuals</h3>
-            <p class="service-desc" data-i18n="service_ai_desc">Rapid visual ideation, generated styleframes, concept art exploration, and hybrid workflows accelerating pitch proposals.</p>
-          </div>
-
-          <div class="service-card" id="service-campaign">
-            <div class="service-icon">
-              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
-                <path d="M8 12h8M12 8v8"/>
-              </svg>
-            </div>
-            <h3 class="service-name" data-i18n="service_campaign_title">Live & Campaign Assets</h3>
-            <p class="service-desc" data-i18n="service_campaign_desc">Social packages, stage and music show visuals, DOOH loops, presentation backgrounds, and sound-aware screen content.</p>
-          </div>
-
-          <div class="service-card" id="service-interactive">
-            <div class="service-icon">
-              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
-                <rect x="3" y="4" width="18" height="14" rx="2"/>
-                <path d="M8 22h8M12 18v4M8 9l-2 2 2 2M16 9l2 2-2 2"/>
-              </svg>
-            </div>
-            <h3 class="service-name" data-i18n="service_interactive_title">Interactive Media</h3>
-            <p class="service-desc" data-i18n="service_interactive_desc">Websites, creative apps, games, prototypes, canvas tools, and interactive platforms where visual ideas become usable systems.</p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -289,7 +197,7 @@
               <img class="featured-work-illustration" src="assets/images/featured-slot-rope.jpg" alt="" loading="lazy" decoding="async">
             </div>
 
-            <div class="work-item" data-category="motion ai cgi" data-feature-lead="never" id="work-lada">
+            <div class="work-item" data-category="motion ai cgi" data-feature-priority="10" id="work-lada">
             <div class="work-img-container">
               <img src="assets/images/work_lada.jpg" alt="LADA Azimut neon wireframe key visual from the 2026 dealer conference film" loading="lazy">
               <div class="work-caption">
@@ -314,13 +222,25 @@
                 <p data-i18n="work_rail_cta_left">Your project could be next.</p>
               </div>
 
-          <div class="work-item" data-category="motion" id="work-vuzova">
+          <div class="work-item" data-category="motion" data-feature-lead="never" id="work-vuzova">
             <div class="work-img-container">
               <img src="assets/vuzova/cover.jpg" alt="Opening titles for Olga Vuzova: Colleges" data-i18n-alt="work_vuzova_alt" loading="lazy" decoding="async">
               <div class="work-caption">
                 <span class="work-cat" data-i18n="work_vuzova_cat">Motion Design</span>
                 <h3 class="work-title" data-i18n="work_vuzova_title">Olga Vuzova: Colleges</h3>
                 <p class="work-summary" data-i18n="work_vuzova_summary">Season graphics for 10 episodes across 10 cities.</p>
+              </div>
+              <div class="work-overlay"><span class="btn-work-explore" data-i18n="btn_details">Details</span></div>
+            </div>
+          </div>
+
+          <div class="work-item" data-category="cgi" data-feature-lead="never" id="work-turandot">
+            <div class="work-img-container">
+              <img src="assets/turandot/cover.jpg" alt="Red dragon flying over the futuristic city in Turandot" data-i18n-alt="work_turandot_alt" loading="lazy" decoding="async">
+              <div class="work-caption">
+                <span class="work-cat" data-i18n="work_turandot_cat">Stage Visuals · 2019</span>
+                <h3 class="work-title" data-i18n="work_turandot_title">Turandot · AES+F</h3>
+                <p class="work-summary" data-i18n="work_turandot_summary">Compositing and Houdini work for an opera set in a futuristic Beijing.</p>
               </div>
               <div class="work-overlay"><span class="btn-work-explore" data-i18n="btn_details">Details</span></div>
             </div>
@@ -434,6 +354,9 @@
             </button>
           </div>
         </div>
+        <a class="work-vfx-link" href="#before-after">
+          <span data-i18n="nav_vfx">VFX Showcase</span><span aria-hidden="true"> ↓</span>
+        </a>
       </div>
     </section>
 
@@ -489,6 +412,90 @@
 
             <!-- Real input overlay -->
             <input type="range" min="0" max="100" value="50" class="slider-input" id="vfx-slider-range" aria-label="Compare original footage and final VFX shot">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services-section" id="services">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="services_tag">What We Launch</span>
+          <h2 class="section-title services-title" id="services-title" data-i18n="services_title">Visual Capabilities</h2>
+        </div>
+      </div>
+
+      <!-- The scroller sits outside .container so the strip runs edge to edge
+           instead of being clipped by the centered column. Its inline padding
+           keeps the first and last card aligned with the container. -->
+      <div class="services-scroller" tabindex="0" role="region" aria-labelledby="services-title">
+        <div class="services-grid">
+          <div class="service-card" id="service-motion">
+            <div class="service-icon">
+              <!-- Custom stylized SVG icons -->
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 3v18M3 12h18"/>
+                <path d="M12 12l5.5-5.5M12 12l-5.5 5.5"/>
+              </svg>
+            </div>
+            <h3 class="service-name" data-i18n="service_motion_title">Motion Design</h3>
+            <p class="service-desc" data-i18n="service_motion_desc">Dynamic animated graphics, bold 3D typography, explainers, commercial titles, and high-impact social cutdowns.</p>
+          </div>
+
+          <div class="service-card" id="service-cgi">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/>
+              </svg>
+            </div>
+            <h3 class="service-name" data-i18n="service_cgi_title">3D / CGI</h3>
+            <p class="service-desc" data-i18n="service_cgi_desc">High-end product visual renders, atmospheric look development, stylized abstract scenes, and animated commercial visual loops.</p>
+          </div>
+
+          <div class="service-card" id="service-cleanup">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                <path d="M22 4L12 14.01l-3-3"/>
+              </svg>
+            </div>
+            <h3 class="service-name" data-i18n="service_cleanup_title">Compositing & Cleanup</h3>
+            <p class="service-desc" data-i18n="service_cleanup_desc">Production-grade wire removals, object removal, screen replacements, camera tracking, and seamless visual integration.</p>
+          </div>
+
+          <div class="service-card" id="service-ai">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+              </svg>
+            </div>
+            <h3 class="service-name" data-i18n="service_ai_title">AI-Assisted Visuals</h3>
+            <p class="service-desc" data-i18n="service_ai_desc">Rapid visual ideation, generated styleframes, concept art exploration, and hybrid workflows accelerating pitch proposals.</p>
+          </div>
+
+          <div class="service-card" id="service-campaign">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                <path d="M8 12h8M12 8v8"/>
+              </svg>
+            </div>
+            <h3 class="service-name" data-i18n="service_campaign_title">Live & Campaign Assets</h3>
+            <p class="service-desc" data-i18n="service_campaign_desc">Social packages, stage and music show visuals, DOOH loops, presentation backgrounds, and sound-aware screen content.</p>
+          </div>
+
+          <div class="service-card" id="service-interactive">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="4" width="18" height="14" rx="2"/>
+                <path d="M8 22h8M12 18v4M8 9l-2 2 2 2M16 9l2 2-2 2"/>
+              </svg>
+            </div>
+            <h3 class="service-name" data-i18n="service_interactive_title">Interactive Media</h3>
+            <p class="service-desc" data-i18n="service_interactive_desc">Websites, creative apps, games, prototypes, canvas tools, and interactive platforms where visual ideas become usable systems.</p>
           </div>
         </div>
       </div>
@@ -601,6 +608,14 @@
               </div>
             </article>
           </div>
+        </div>
+
+        <!-- AI Orchestration Banner -->
+        <div class="agent-orchestration-banner">
+          <span class="banner-accent" data-i18n="banner_accent">// AI ORCHESTRATION</span>
+          <p class="banner-quote" data-i18n="banner_quote">
+            "While today's AI agents can generate content, only artists with 10+ years of production experience can orchestrate hundreds of agents efficiently and correctly to deliver human taste, precision, and craft."
+          </p>
         </div>
       </div>
     </section>
@@ -890,7 +905,7 @@
   </dialog>
 
   <!-- Main Logic -->
-  <script src="script.js?v=20261218-vuzova-case"></script>
+  <script src="script.js?v=20261219-showcase-turandot"></script>
 
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"b8030b1a9612492ca29167aecab881ac"}'></script>

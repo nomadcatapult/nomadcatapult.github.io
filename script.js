@@ -195,6 +195,9 @@ document.addEventListener('DOMContentLoaded', () => {
     rail.addEventListener('scroll', updateGrab, { passive: true });
   };
 
+  const servicesScroller = document.querySelector('.services-scroller');
+  if (servicesScroller) addMouseRailDrag(servicesScroller);
+
   const projectTrack = document.querySelector('.project-track');
   if (projectTrack) {
     addMouseRailDrag(projectTrack);
@@ -798,6 +801,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   applyWorkFilter('all');
 
+  const followWorkAnchor = () => {
+    const target = allWorkItems.find(item => '#' + item.id === window.location.hash);
+    if (!target) return;
+
+    if (target.classList.contains('hidden')) {
+      filterButtons.forEach(button => button.classList.toggle('active', button.dataset.filter === 'all'));
+      applyWorkFilter('all');
+    }
+
+    target.scrollIntoView({ block: 'start', inline: 'center', behavior: 'instant' });
+  };
+  window.addEventListener('hashchange', followWorkAnchor);
+  window.requestAnimationFrame(followWorkAnchor);
+
   if (filterButtons.length > 0 && allWorkItems.length > 0) {
     filterButtons.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -870,7 +887,7 @@ document.addEventListener('DOMContentLoaded', () => {
     en: {
       nav_home: "Home",
       nav_services: "Services",
-      nav_work: "Selected Work",
+      nav_work: "Visual Showcase",
       nav_vfx: "VFX Showcase",
       nav_collab: "How We Work",
       nav_archive: "Archive",
@@ -960,6 +977,10 @@ document.addEventListener('DOMContentLoaded', () => {
       work3_summary: "Full-CG product commercial for Somat, combining dishwasher interior shots, product animation, and compositing for broadcast.",
       work5_title: "Yerevan — Diseased Trees PSA",
       work5_summary: "A hand-drawn public-service animation for the Yerevan Municipality, warning residents about the danger of diseased, pest-infested city trees and urging timely treatment.",
+      work_turandot_title: "Turandot · AES+F",
+      work_turandot_cat: "Stage Visuals · 2019",
+      work_turandot_summary: "Compositing and Houdini work for an opera set in a futuristic Beijing.",
+      work_turandot_alt: "Red dragon flying over the futuristic city in Turandot",
 
       work_vuzova_title: "Olga Vuzova: Colleges",
       work_vuzova_cat: "Motion Design",
@@ -1048,7 +1069,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ru: {
       nav_home: "Главная",
       nav_services: "Услуги",
-      nav_work: "Работы",
+      nav_work: "Портфолио",
       nav_vfx: "VFX витрина",
       nav_collab: "Как мы работаем",
       nav_archive: "Архив",
@@ -1138,6 +1159,10 @@ document.addEventListener('DOMContentLoaded', () => {
       work3_summary: "Полностью 3D-реклама Somat: сцены внутри посудомоечной машины, продукт и композитинг для телеэфира.",
       work5_title: "Ереван — соцролик о больных деревьях",
       work5_summary: "Рисованный социальный ролик для мэрии Еревана: он предупреждает жителей об опасности больных, заражённых вредителями городских деревьев и призывает вовремя их лечить.",
+      work_turandot_title: "«Турандот» · AES+F",
+      work_turandot_cat: "Сценическое видео · 2019",
+      work_turandot_summary: "Композитинг и Houdini для оперы о Пекине будущего.",
+      work_turandot_alt: "Красный дракон над городом будущего в «Турандот»",
 
       work_vuzova_title: "Ольга Вузова. Колледжи",
       work_vuzova_cat: "Моушн-дизайн",
@@ -1226,7 +1251,7 @@ document.addEventListener('DOMContentLoaded', () => {
     zh: {
       nav_home: "首页",
       nav_services: "服务领域",
-      nav_work: "精选作品",
+      nav_work: "视觉展示",
       nav_vfx: "特效展示",
       nav_collab: "合作模式",
       nav_archive: "档案",
@@ -1316,6 +1341,10 @@ document.addEventListener('DOMContentLoaded', () => {
       work3_summary: "为 Somat 制作的全 CG 产品广告，结合洗碗机内部场景、产品动画与合成，用于电视播出。",
       work5_title: "埃里温 — 病树公益广告",
       work5_summary: "为埃里温市政府制作的手绘公益动画，提醒居民警惕病树及虫害树木的危险，呼吁及时治疗。",
+      work_turandot_title: "《图兰朵》· AES+F",
+      work_turandot_cat: "舞台影像 · 2019",
+      work_turandot_summary: "为未来北京背景的歌剧制作合成及 Houdini 特效。",
+      work_turandot_alt: "《图兰朵》中飞过未来都市的红龙",
 
       work_vuzova_title: "Olga Vuzova：职业院校",
       work_vuzova_cat: "动态设计",
@@ -1404,7 +1433,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ja: {
       nav_home: "ホーム",
       nav_services: "サービス",
-      nav_work: "実績紹介",
+      nav_work: "ショーケース",
       nav_vfx: "VFX紹介",
       nav_collab: "業務フロー",
       nav_archive: "アーカイブ",
@@ -1494,6 +1523,10 @@ document.addEventListener('DOMContentLoaded', () => {
       work3_summary: "食器洗い機内部のシーン、製品アニメーション、コンポジットを組み合わせた、SomatのフルCGテレビCM。",
       work5_title: "エレバン — 病んだ樹木の啓発動画",
       work5_summary: "エレバン市役所のために制作した手描きの啓発アニメーション。病気や害虫に侵された街路樹の危険性を住民に伝え、早めの治療を呼びかけます。",
+      work_turandot_title: "『トゥーランドット』· AES+F",
+      work_turandot_cat: "舞台映像 · 2019",
+      work_turandot_summary: "未来の北京が舞台のオペラで、合成とHoudiniを担当。",
+      work_turandot_alt: "『トゥーランドット』で未来都市を飛ぶ赤い竜",
 
       work_vuzova_title: "オリガ・ヴーゾワ：職業教育",
       work_vuzova_cat: "モーションデザイン",
@@ -1582,7 +1615,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fr: {
       nav_home: "Accueil",
       nav_services: "Services",
-      nav_work: "Projets",
+      nav_work: "Vitrine visuelle",
       nav_vfx: "Vitrine VFX",
       nav_collab: "Notre méthode",
       nav_archive: "Archives",
@@ -1672,6 +1705,10 @@ document.addEventListener('DOMContentLoaded', () => {
       work3_summary: "Publicité produit entièrement en CG pour Somat, associant plans d’intérieur de lave-vaisselle, animation produit et compositing pour la diffusion TV.",
       work5_title: "Erevan — campagne sur les arbres malades",
       work5_summary: "Une animation d’intérêt général dessinée à la main pour la mairie d’Erevan, qui alerte les habitants sur le danger des arbres urbains malades et infestés de parasites, et les invite à les faire traiter à temps.",
+      work_turandot_title: "Turandot · AES+F",
+      work_turandot_cat: "Vidéo scénique · 2019",
+      work_turandot_summary: "Compositing et Houdini pour un opéra dans un Pékin futuriste.",
+      work_turandot_alt: "Dragon rouge au-dessus de la ville futuriste dans Turandot",
 
       work_vuzova_title: "Olga Vuzova : les établissements professionnels",
       work_vuzova_cat: "Motion design",
@@ -2282,6 +2319,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fr: "Trois minutes de contenu scénique ouvrant la convention des concessionnaires LADA et présentant la plateforme de marque ainsi que la nouvelle gamme. Le système visuel repose sur des véhicules en wireframe néon, des environnements routiers de traînées lumineuses, une carte nationale du réseau de concessionnaires et des séquences d’énergie abstraites, mêlant animation CG classique et plans générés par IA. Une équipe de trois personnes — un directeur artistique et animateur principal, un second motion designer et un monteur — a assuré la livraison sur un calendrier de convention très serré."
       }
     },
+    'work-turandot': {"category":{"en":"Stage Visuals · 2019","ru":"Сценическое видео · 2019","zh":"舞台影像 · 2019","ja":"舞台映像 · 2019","fr":"Vidéo scénique · 2019"},"title":{"en":"Turandot · AES+F","ru":"«Турандот» · AES+F","zh":"《图兰朵》· AES+F","ja":"『トゥーランドット』· AES+F","fr":"Turandot · AES+F"},"role":{"en":"Pavel Khaidarov · Compositing & Houdini Artist","ru":"Павел Хайдаров · композитинг и Houdini","zh":"Pavel Khaidarov · 合成与 Houdini 艺术家","ja":"Pavel Khaidarov · コンポジット／Houdini アーティスト","fr":"Pavel Khaidarov · Artiste compositing et Houdini"},"client":{"en":"AES+F · Opera stage visuals","ru":"AES+F · сценическое видео для оперы","zh":"AES+F · 歌剧舞台影像","ja":"AES+F · オペラの舞台映像","fr":"AES+F · Visuels scéniques d’opéra"},"tools":"Houdini","desc":{"en":"Selected shots by Pavel Khaidarov from the stage visuals created by AES+F for Puccini’s Turandot, directed by Fabio Cherstich and premiered at Teatro Massimo in Palermo in 2019.","ru":"Кадры, над которыми Павел Хайдаров работал в команде AES+F для оперы Пуччини «Турандот». Режиссёр Фабио Керстич, премьера в театре Массимо в Палермо в 2019 году.","zh":"帕维尔·海达罗夫参与制作的舞台影像选段。舞台影像由 AES+F 为普契尼歌剧《图兰朵》制作；法比奥·凯尔斯蒂奇执导，2019 年在巴勒莫马西莫剧院首演。","ja":"プッチーニのオペラ『トゥーランドット』のためにAES+Fが制作した舞台映像から、パヴェル・ハイダロフ参加カットを抜粋。ファビオ・ケルスティク演出、2019年パレルモのマッシモ劇場で初演。","fr":"Extraits des visuels scéniques d’AES+F auxquels Pavel Khaidarov a contribué pour Turandot de Puccini, mis en scène par Fabio Cherstich et créé au Teatro Massimo de Palerme en 2019."},"videos":[{"url":"assets/turandot/excerpt.mp4","thumb":"assets/turandot/cover.jpg"}],"stillsHeading":{"en":"Selected frames","ru":"Кадры","zh":"精选画面","ja":"場面写真","fr":"Images choisies"},"stills":[{"src":"assets/turandot/paradise.jpg","label":{"en":"Paradise","ru":"Рай","zh":"天堂","ja":"パラダイス","fr":"Paradis"}},{"src":"assets/turandot/stage.jpg","label":{"en":"On stage · Bologna","ru":"На сцене · Болонья","zh":"舞台实景 · 博洛尼亚","ja":"舞台 · ボローニャ","fr":"Sur scène · Bologne"}}],"credit":{"en":"Stage visuals by ","ru":"Сценическое видео: ","zh":"舞台影像：","ja":"舞台映像：","fr":"Visuels scéniques : "},"creditLabel":"AES+F","creditUrl":"https://aesf.art/projects/turandot-2070/"},
     'work-vuzova': {"category": {"en": "Motion Design", "ru": "Моушн-дизайн", "zh": "动态设计", "ja": "モーションデザイン", "fr": "Motion design"}, "title": {"en": "Olga Vuzova: Colleges", "ru": "Ольга Вузова. Колледжи", "zh": "Olga Vuzova：职业院校", "ja": "オリガ・ヴーゾワ：職業教育", "fr": "Olga Vuzova : les établissements professionnels"}, "role": {"en": "Season graphics package", "ru": "Графическое оформление сезона", "zh": "整季视觉包装", "ja": "シーズンの映像グラフィックス", "fr": "Habillage graphique de la saison"}, "client": {"en": "Educational reality series", "ru": "Образовательное реалити", "zh": "教育类真人秀", "ja": "教育リアリティ番組", "fr": "Téléréalité éducative"}, "tools": "After Effects", "desc": {"en": "We created the opening titles, transitions, story graphics, infographics and end credits for 10 episodes in 10 cities, coordinating graphics delivery with the partner agency’s post-production team.", "ru": "Подготовили заставку, переходы, сюжетную графику, инфографику и финальные титры для 10 выпусков в 10 городах. Согласовывали материалы с командой постпродакшна партнёрского агентства.", "zh": "为 10 座城市的 10 集节目制作片头、转场、叙事画面、信息图和片尾字幕，并与合作机构的后期制作团队协调交付。", "ja": "10都市を巡る全10話のオープニング、トランジション、演出用グラフィックス、インフォグラフィック、エンドクレジットを制作し、協力会社のポストプロダクションチームと納品を調整しました。", "fr": "Nous avons créé le générique d’ouverture, les transitions, les inserts, les infographies et le générique de fin pour 10 épisodes dans 10 villes, en coordination avec l’équipe de postproduction de l’agence partenaire."}, "videos": [{"url": "assets/vuzova/opening.mp4", "thumb": "assets/vuzova/cover.jpg"}], "stillsHeading": {"en": "Episode graphics", "ru": "Графика в выпусках", "zh": "节目画面", "ja": "各話のグラフィックス", "fr": "Graphismes à l’écran"}, "stills": [{"src": "assets/vuzova/map.jpg", "label": {"en": "Kaluga map", "ru": "Карта · Калуга", "zh": "卡卢加地图", "ja": "カルーガの地図", "fr": "Carte de Kalouga"}}, {"src": "assets/vuzova/flashback.jpg", "label": {"en": "Historical insert", "ru": "Историческая перебивка", "zh": "历史插画", "ja": "歴史インサート", "fr": "Insert historique"}}, {"src": "assets/vuzova/segment.jpg", "label": {"en": "Segment graphics", "ru": "Графика рубрики", "zh": "栏目图形", "ja": "コーナーグラフィックス", "fr": "Habillage de rubrique"}}, {"src": "assets/vuzova/live-action.jpg", "label": {"en": "Graphics over footage", "ru": "Графика в кадре", "zh": "实拍画面叠加", "ja": "実写に重ねたグラフィックス", "fr": "Graphismes sur images réelles"}}], "contributorsHeading": {"en": "Project credits", "ru": "Над проектом", "zh": "项目人员", "ja": "制作クレジット", "fr": "Équipe du projet"}, "contributors": [{"photo": "assets/images/team-pavel.jpg", "name": {"en": "Pavel Khaidarov", "ru": "Павел Хайдаров", "zh": "Pavel Khaidarov", "ja": "Pavel Khaidarov", "fr": "Pavel Khaidarov"}, "role": {"en": "Motion Graphics", "ru": "Графика и моушн-дизайн", "zh": "动态视觉设计", "ja": "モーショングラフィックス", "fr": "Motion design"}}, {"photo": "assets/images/team-narek.jpg", "name": {"en": "Narek Khachaturyan", "ru": "Нарек Хачатурян", "zh": "Narek Khachaturyan", "ja": "Narek Khachaturyan", "fr": "Narek Khachaturyan"}, "role": {"en": "Post-production Producer", "ru": "Продюсер постпродакшна", "zh": "后期制作制片人", "ja": "ポストプロダクション・プロデューサー", "fr": "Producteur de postproduction"}}], "credit": {"en": "Graphics for ", "ru": "Графика для ", "zh": "视觉制作：", "ja": "グラフィックス制作：", "fr": "Graphismes pour "}, "creditSuffix": {"en": " · Olga Vuzova: Colleges, Season 4", "ru": " · «Ольга Вузова. Колледжи», 4-й сезон", "zh": " · Olga Vuzova：职业院校，第4季", "ja": " · 『オリガ・ヴーゾワ』職業教育編 シーズン4", "fr": " · Olga Vuzova : les établissements professionnels, saison 4"}, "creditUrl": "https://en.shkulevholding.ru", "creditLabel": "Shkulev Holding"},
     'work-comet': {
       category: { en: "CGI", ru: "CGI", zh: "CGI", ja: "CGI", fr: "CGI" },
