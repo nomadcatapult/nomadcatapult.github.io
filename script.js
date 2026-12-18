@@ -1798,7 +1798,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Active details modal project tracker
   let activeProjectId = null;
-  let refreshCollabAnimatedText = () => {};
 
   // Language requested through the URL, e.g. /?lang=fr — the /fr/ folder
   // redirects here, so both link shapes end up in the same place.
@@ -1883,7 +1882,6 @@ document.addEventListener('DOMContentLoaded', () => {
       populateModal(activeProjectId, lang);
     }
 
-    refreshCollabAnimatedText();
   };
 
   // Language buttons click events
@@ -1904,274 +1902,81 @@ document.addEventListener('DOMContentLoaded', () => {
     || (translations[browserLanguage] ? browserLanguage : 'en');
   setLanguage(initialLanguage);
 
-  // Collaboration format switcher
+  // Collaboration switcher: text stays in normal, translatable markup.
   const collabExplorer = document.querySelector('[data-collab-explorer]');
   if (collabExplorer) {
-    const collabSection = collabExplorer.closest('.collab-section');
-    const collabTabsShell = collabExplorer.querySelector('.collab-tabs-shell');
-    const collabTabList = collabExplorer.querySelector('[role="tablist"]');
-    const collabStage = collabExplorer.querySelector('.collab-stage');
-    const collabTabs = [...collabExplorer.querySelectorAll('[role="tab"]')];
-    const collabPanels = [...collabExplorer.querySelectorAll('[role="tabpanel"]')];
-    const collabBackdrops = [...(collabSection?.querySelectorAll('[data-collab-backdrop]') || [])];
-    let activeCollabIndex = Math.max(0, collabTabs.findIndex(tab => tab.classList.contains('is-active')));
-    let collabLeavingTimer = null;
-    let collabShellTimer = null;
-    let collabTextGlassTimer = null;
-    let collabTextRestoreTimer = null;
-    const collabAnimatedTextSelector = '.collab-type, .collab-desc, .collab-facts dd';
+    const section = collabExplorer.closest('.collab-section');
+    const tabs = [...collabExplorer.querySelectorAll('[role="tab"]')];
+    const panels = [...collabExplorer.querySelectorAll('[role="tabpanel"]')];
+    const backdrops = [...section.querySelectorAll('[data-collab-backdrop]')];
+    let active = Math.max(0, tabs.findIndex(tab => tab.classList.contains('is-active')));
+    let imageVersion = 0;
 
-    const positionCollabIndicator = (index = activeCollabIndex) => {
-      const activeTab = collabTabs[index];
-      if (!collabTabList || !activeTab) return;
-
-      collabTabList.style.setProperty('--collab-indicator-x', `${activeTab.offsetLeft}px`);
-      collabTabList.style.setProperty('--collab-indicator-width', `${activeTab.offsetWidth}px`);
+    const warm = image => {
+      if (!image) return Promise.resolve();
+      image.loading = 'eager';
+      return typeof image.decode === 'function' ? image.decode().catch(() => {}) : Promise.resolve();
     };
-
-    const warmCollabPanel = (index) => {
-      const image = collabBackdrops[index];
-      if (image && !image.complete && typeof image.decode === 'function') {
-        image.decode().catch(() => {});
-      }
-    };
-
-    const preloadCollabBackdrops = () => {
-      collabBackdrops.forEach(image => {
-        image.loading = 'eager';
-        if (!image.complete && typeof image.decode === 'function') {
-          image.decode().catch(() => {});
-        }
-      });
-    };
-
-    if ('IntersectionObserver' in window && collabSection) {
-      const collabPreloadObserver = new IntersectionObserver(entries => {
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
         if (!entries.some(entry => entry.isIntersecting)) return;
-        preloadCollabBackdrops();
-        collabPreloadObserver.disconnect();
+        backdrops.forEach(warm);
+        observer.disconnect();
       }, { rootMargin: '600px 0px' });
-      collabPreloadObserver.observe(collabSection);
+      observer.observe(section);
     } else {
-      preloadCollabBackdrops();
+      backdrops.forEach(warm);
     }
 
-    const splitCollabTextIntoCharacters = (element) => {
-      const existingAccessibleText = element.querySelector('.collab-accessible-text')?.textContent;
-      const text = (existingAccessibleText || element.textContent).replace(/\s+/g, ' ').trim();
-      if (!text) return;
+    const showBackdrop = async index => {
+      const version = ++imageVersion;
+      const image = backdrops[index];
+      await warm(image);
+      if (version !== imageVersion || !image?.naturalWidth || image.classList.contains('is-active')) return;
+      backdrops.forEach(candidate => candidate.classList.remove('is-active'));
+      image.classList.add('is-active');
+    };
 
-      element.removeAttribute('aria-label');
-      const accessibleText = document.createElement('span');
-      accessibleText.className = 'collab-accessible-text';
-      accessibleText.textContent = text;
-
-      const animatedText = document.createElement('span');
-      animatedText.className = 'collab-animated-text';
-      animatedText.setAttribute('aria-hidden', 'true');
-      // The visual copy exists only during our own transition. Keeping it out
-      // of page translation prevents single letters such as "i" being treated
-      // as standalone words, while the complete semantic sentence above stays
-      // available to browser translation.
-      animatedText.setAttribute('translate', 'no');
-      const fragment = document.createDocumentFragment();
-      const characters = [];
-      const hasWhitespace = /\s/.test(text);
-      const tokens = hasWhitespace ? text.split(/(\s+)/) : Array.from(text);
-      const delayStep = element.classList.contains('collab-desc')
-        ? 6
-        : element.classList.contains('collab-type')
-          ? 28
-          : 14;
-
-      tokens.forEach(token => {
-        if (!token) return;
-
-        if (/^\s+$/.test(token)) {
-          const space = document.createElement('span');
-          space.className = 'collab-space';
-          space.setAttribute('aria-hidden', 'true');
-          space.textContent = token;
-          fragment.append(space);
-          return;
-        }
-
-        const word = document.createElement('span');
-        word.className = 'collab-word';
-        word.setAttribute('aria-hidden', 'true');
-
-        Array.from(token).forEach(character => {
-          const characterSpan = document.createElement('span');
-          characterSpan.className = 'collab-char';
-          characterSpan.textContent = character;
-          characterSpan.style.setProperty(
-            '--collab-char-delay',
-            `${Math.min(characters.length * delayStep, 720)}ms`
-          );
-          characters.push(characterSpan);
-          word.append(characterSpan);
+    const activate = (index, focus = false) => {
+      if (!tabs[index] || !panels[index]) return;
+      if (index !== active) {
+        active = index;
+        collabExplorer.classList.add('has-switched');
+        tabs.forEach((tab, i) => {
+          const selected = i === index;
+          tab.classList.toggle('is-active', selected);
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
         });
-
-        fragment.append(word);
-      });
-
-      const characterCount = characters.length;
-      characters.forEach((characterSpan, characterIndex) => {
-        characterSpan.style.setProperty(
-          '--collab-char-exit-delay',
-          `${Math.min((characterCount - characterIndex - 1) * 2, 160)}ms`
-        );
-      });
-
-      animatedText.append(fragment);
-      element.replaceChildren(accessibleText, animatedText);
-    };
-
-    const restoreCollabText = (element) => {
-      const accessibleText = element.querySelector('.collab-accessible-text');
-      if (!accessibleText) return;
-      element.textContent = accessibleText.textContent || '';
-    };
-
-    const restoreCollabPanelText = (panel) => {
-      panel?.querySelectorAll(collabAnimatedTextSelector).forEach(restoreCollabText);
-    };
-
-    refreshCollabAnimatedText = () => {
-      window.clearTimeout(collabTextRestoreTimer);
-      collabPanels.forEach(restoreCollabPanelText);
-      window.requestAnimationFrame(() => positionCollabIndicator(activeCollabIndex));
-    };
-
-    refreshCollabAnimatedText();
-
-    const activateCollabPanel = (index, moveFocus = false) => {
-      if (index < 0 || index >= collabTabs.length) return;
-
-      if (index === activeCollabIndex) {
-        positionCollabIndicator(index);
-        if (moveFocus) collabTabs[index].focus();
-        return;
-      }
-
-      const previousIndex = activeCollabIndex;
-      const direction = index > previousIndex ? 'forward' : 'backward';
-      if (collabSection) collabSection.dataset.collabDirection = direction;
-      collabExplorer.classList.add('has-switched');
-
-      window.clearTimeout(collabLeavingTimer);
-      window.clearTimeout(collabShellTimer);
-      window.clearTimeout(collabTextGlassTimer);
-      window.clearTimeout(collabTextRestoreTimer);
-      collabPanels.forEach(panel => {
-        panel.classList.remove('is-leaving');
-        restoreCollabPanelText(panel);
-      });
-      collabBackdrops.forEach(backdrop => backdrop.classList.remove('is-leaving'));
-
-      if (!reducedMotion) {
-        [collabPanels[previousIndex], collabPanels[index]].forEach(panel => {
-          panel?.querySelectorAll(collabAnimatedTextSelector)
-            .forEach(splitCollabTextIntoCharacters);
+        panels.forEach((panel, i) => {
+          const selected = i === index;
+          panel.classList.toggle('is-active', selected);
+          panel.setAttribute('aria-hidden', String(!selected));
+          panel.tabIndex = selected ? 0 : -1;
+          panel.inert = !selected;
         });
+        void showBackdrop(index);
       }
-
-      if (collabTabsShell) {
-        collabTabsShell.classList.remove('is-moving');
-        void collabTabsShell.offsetWidth;
-        collabTabsShell.classList.add('is-moving');
-        collabShellTimer = window.setTimeout(() => {
-          collabTabsShell.classList.remove('is-moving');
-        }, 700);
-      }
-
-      if (collabStage) {
-        collabStage.classList.remove('is-text-changing');
-        void collabStage.offsetWidth;
-        collabStage.classList.add('is-text-changing');
-        collabTextGlassTimer = window.setTimeout(() => {
-          collabStage.classList.remove('is-text-changing');
-        }, 1140);
-      }
-
-      collabPanels[previousIndex]?.classList.add('is-leaving');
-      collabBackdrops[previousIndex]?.classList.add('is-leaving');
-
-      collabTabs.forEach((tab, tabIndex) => {
-        const isActive = tabIndex === index;
-        tab.classList.toggle('is-active', isActive);
-        tab.setAttribute('aria-selected', String(isActive));
-        tab.tabIndex = isActive ? 0 : -1;
-      });
-
-      collabPanels.forEach((panel, panelIndex) => {
-        const isActive = panelIndex === index;
-        panel.classList.toggle('is-active', isActive);
-        panel.setAttribute('aria-hidden', String(!isActive));
-        panel.tabIndex = isActive ? 0 : -1;
-        panel.inert = !isActive;
-      });
-
-      collabBackdrops.forEach((backdrop, backdropIndex) => {
-        backdrop.classList.toggle('is-active', backdropIndex === index);
-      });
-
-      activeCollabIndex = index;
-      warmCollabPanel(index);
-      positionCollabIndicator(index);
-
-      collabLeavingTimer = window.setTimeout(() => {
-        collabPanels[previousIndex]?.classList.remove('is-leaving');
-        collabBackdrops[previousIndex]?.classList.remove('is-leaving');
-      }, 1500);
-
-      // Return to translation-friendly, unsplit text as soon as the staggered
-      // character transition is complete. The rendered design is unchanged.
-      collabTextRestoreTimer = window.setTimeout(() => {
-        restoreCollabPanelText(collabPanels[previousIndex]);
-        restoreCollabPanelText(collabPanels[index]);
-      }, reducedMotion ? 0 : 1900);
-
-      if (moveFocus) {
-        collabTabs[index].focus();
-      }
+      if (focus) tabs[index].focus();
     };
 
-    collabTabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activateCollabPanel(index));
-      tab.addEventListener('pointerenter', () => warmCollabPanel(index), { passive: true });
-      tab.addEventListener('focus', () => warmCollabPanel(index));
-
-      tab.addEventListener('keydown', (event) => {
-        let nextIndex = index;
-
-        if (event.key === 'ArrowRight') nextIndex = (index + 1) % collabTabs.length;
-        if (event.key === 'ArrowLeft') nextIndex = (index - 1 + collabTabs.length) % collabTabs.length;
-        if (event.key === 'Home') nextIndex = 0;
-        if (event.key === 'End') nextIndex = collabTabs.length - 1;
-        if (nextIndex === index && !['Home', 'End'].includes(event.key)) return;
-
+    panels.forEach((panel, i) => { panel.inert = i !== active; });
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(index));
+      tab.addEventListener('pointerenter', () => warm(backdrops[index]), { passive: true });
+      tab.addEventListener('keydown', event => {
+        let next;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
         event.preventDefault();
-        activateCollabPanel(nextIndex, true);
+        activate(next, true);
       });
     });
-
-    collabPanels.forEach((panel, panelIndex) => {
-      panel.inert = panelIndex !== activeCollabIndex;
-    });
-    positionCollabIndicator(activeCollabIndex);
-    warmCollabPanel(activeCollabIndex);
-
-    if ('ResizeObserver' in window && collabTabList) {
-      const collabIndicatorObserver = new ResizeObserver(() => {
-        positionCollabIndicator(activeCollabIndex);
-      });
-      collabIndicatorObserver.observe(collabTabList);
-      collabTabs.forEach(tab => collabIndicatorObserver.observe(tab));
-    }
-
-    document.fonts?.ready.then(() => positionCollabIndicator(activeCollabIndex));
   }
+
 
   // 5b. People rail — fall back to the initials badge while a portrait
   // file is still missing, instead of a broken-image icon.
@@ -2319,7 +2124,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fr: "Trois minutes de contenu scénique ouvrant la convention des concessionnaires LADA et présentant la plateforme de marque ainsi que la nouvelle gamme. Le système visuel repose sur des véhicules en wireframe néon, des environnements routiers de traînées lumineuses, une carte nationale du réseau de concessionnaires et des séquences d’énergie abstraites, mêlant animation CG classique et plans générés par IA. Une équipe de trois personnes — un directeur artistique et animateur principal, un second motion designer et un monteur — a assuré la livraison sur un calendrier de convention très serré."
       }
     },
-    'work-turandot': {"category":{"en":"Stage Visuals · 2019","ru":"Сценическое видео · 2019","zh":"舞台影像 · 2019","ja":"舞台映像 · 2019","fr":"Vidéo scénique · 2019"},"title":{"en":"Turandot · AES+F","ru":"«Турандот» · AES+F","zh":"《图兰朵》· AES+F","ja":"『トゥーランドット』· AES+F","fr":"Turandot · AES+F"},"role":{"en":"Pavel Khaidarov · Compositing & Houdini Artist","ru":"Павел Хайдаров · композитинг и Houdini","zh":"Pavel Khaidarov · 合成与 Houdini 艺术家","ja":"Pavel Khaidarov · コンポジット／Houdini アーティスト","fr":"Pavel Khaidarov · Artiste compositing et Houdini"},"client":{"en":"AES+F · Opera stage visuals","ru":"AES+F · сценическое видео для оперы","zh":"AES+F · 歌剧舞台影像","ja":"AES+F · オペラの舞台映像","fr":"AES+F · Visuels scéniques d’opéra"},"tools":"Houdini","desc":{"en":"Selected shots by Pavel Khaidarov from the stage visuals created by AES+F for Puccini’s Turandot, directed by Fabio Cherstich and premiered at Teatro Massimo in Palermo in 2019.","ru":"Кадры, над которыми Павел Хайдаров работал в команде AES+F для оперы Пуччини «Турандот». Режиссёр Фабио Керстич, премьера в театре Массимо в Палермо в 2019 году.","zh":"帕维尔·海达罗夫参与制作的舞台影像选段。舞台影像由 AES+F 为普契尼歌剧《图兰朵》制作；法比奥·凯尔斯蒂奇执导，2019 年在巴勒莫马西莫剧院首演。","ja":"プッチーニのオペラ『トゥーランドット』のためにAES+Fが制作した舞台映像から、パヴェル・ハイダロフ参加カットを抜粋。ファビオ・ケルスティク演出、2019年パレルモのマッシモ劇場で初演。","fr":"Extraits des visuels scéniques d’AES+F auxquels Pavel Khaidarov a contribué pour Turandot de Puccini, mis en scène par Fabio Cherstich et créé au Teatro Massimo de Palerme en 2019."},"videos":[{"url":"assets/turandot/excerpt.mp4","thumb":"assets/turandot/cover.jpg"}],"stillsHeading":{"en":"Selected frames","ru":"Кадры","zh":"精选画面","ja":"場面写真","fr":"Images choisies"},"stills":[{"src":"assets/turandot/paradise.jpg","label":{"en":"Paradise","ru":"Рай","zh":"天堂","ja":"パラダイス","fr":"Paradis"}},{"src":"assets/turandot/stage.jpg","label":{"en":"On stage · Bologna","ru":"На сцене · Болонья","zh":"舞台实景 · 博洛尼亚","ja":"舞台 · ボローニャ","fr":"Sur scène · Bologne"}}],"credit":{"en":"Stage visuals by ","ru":"Сценическое видео: ","zh":"舞台影像：","ja":"舞台映像：","fr":"Visuels scéniques : "},"creditLabel":"AES+F","creditUrl":"https://aesf.art/projects/turandot-2070/"},
+    'work-turandot': {"category":{"en":"Stage Visuals · 2019","ru":"Сценическое видео · 2019","zh":"舞台影像 · 2019","ja":"舞台映像 · 2019","fr":"Vidéo scénique · 2019"},"title":{"en":"Turandot · AES+F","ru":"«Турандот» · AES+F","zh":"《图兰朵》· AES+F","ja":"『トゥーランドット』· AES+F","fr":"Turandot · AES+F"},"role":{"en":"Compositing & Lighting","ru":"Композитинг и свет","zh":"合成与灯光","ja":"コンポジット／ライティング","fr":"Compositing et éclairage"},"client":{"en":"AES+F · Opera stage visuals","ru":"AES+F · сценическое видео для оперы","zh":"AES+F · 歌剧舞台影像","ja":"AES+F · オペラの舞台映像","fr":"AES+F · Visuels scéniques d’opéra"},"tools":"Houdini","desc":{"en":"Selected shots by Pavel Khaidarov from the stage visuals created by AES+F for Puccini’s Turandot, directed by Fabio Cherstich and premiered at Teatro Massimo in Palermo in 2019.","ru":"Кадры, над которыми Павел Хайдаров работал в команде AES+F для оперы Пуччини «Турандот». Режиссёр Фабио Керстич, премьера в театре Массимо в Палермо в 2019 году.","zh":"帕维尔·海达罗夫参与制作的舞台影像选段。舞台影像由 AES+F 为普契尼歌剧《图兰朵》制作；法比奥·凯尔斯蒂奇执导，2019 年在巴勒莫马西莫剧院首演。","ja":"プッチーニのオペラ『トゥーランドット』のためにAES+Fが制作した舞台映像から、パヴェル・ハイダロフ参加カットを抜粋。ファビオ・ケルスティク演出、2019年パレルモのマッシモ劇場で初演。","fr":"Extraits des visuels scéniques d’AES+F auxquels Pavel Khaidarov a contribué pour Turandot de Puccini, mis en scène par Fabio Cherstich et créé au Teatro Massimo de Palerme en 2019."},"videos":[{"url":"assets/turandot/excerpt.mp4","thumb":"assets/turandot/cover.jpg"}],"stillsHeading":{"en":"Selected frames","ru":"Кадры","zh":"精选画面","ja":"場面写真","fr":"Images choisies"},"stills":[{"src":"assets/turandot/city.jpg","label":{"en":"Futuristic Beijing","ru":"Пекин будущего","zh":"未来北京","ja":"未来の北京","fr":"Pékin futuriste"}},{"src":"assets/turandot/paradise.jpg","label":{"en":"Paradise","ru":"Рай","zh":"天堂","ja":"パラダイス","fr":"Paradis"}},{"src":"assets/turandot/stage-day.jpg","label":{"en":"City projections · Bologna","ru":"Проекции города · Болонья","zh":"城市投影 · 博洛尼亚","ja":"都市の映像投影 · ボローニャ","fr":"Projections de la ville · Bologne"}},{"src":"assets/turandot/stage.jpg","label":{"en":"On stage · Bologna","ru":"На сцене · Болонья","zh":"舞台实景 · 博洛尼亚","ja":"舞台 · ボローニャ","fr":"Sur scène · Bologne"}}],"credit":{"en":"Stage visuals by ","ru":"Сценическое видео: ","zh":"舞台影像：","ja":"舞台映像：","fr":"Visuels scéniques : "},"creditLabel":"AES+F","creditUrl":"https://aesf.art/projects/turandot-2070/","contributorsHeading":{"en":"Project credits","ru":"Над проектом","zh":"项目人员","ja":"制作クレジット","fr":"Équipe du projet"},"contributors":[{"name":{"en":"Pavel Khaidarov","ru":"Павел Хайдаров","zh":"Pavel Khaidarov","ja":"Pavel Khaidarov","fr":"Pavel Khaidarov"},"role":{"en":"Compositing & Lighting","ru":"Композитинг и свет","zh":"合成与灯光","ja":"コンポジット／ライティング","fr":"Compositing et éclairage"},"photo":"assets/images/team-pavel.jpg"}],"creditInOverview":true},
     'work-vuzova': {"category": {"en": "Motion Design", "ru": "Моушн-дизайн", "zh": "动态设计", "ja": "モーションデザイン", "fr": "Motion design"}, "title": {"en": "Olga Vuzova: Colleges", "ru": "Ольга Вузова. Колледжи", "zh": "Olga Vuzova：职业院校", "ja": "オリガ・ヴーゾワ：職業教育", "fr": "Olga Vuzova : les établissements professionnels"}, "role": {"en": "Season graphics package", "ru": "Графическое оформление сезона", "zh": "整季视觉包装", "ja": "シーズンの映像グラフィックス", "fr": "Habillage graphique de la saison"}, "client": {"en": "Educational reality series", "ru": "Образовательное реалити", "zh": "教育类真人秀", "ja": "教育リアリティ番組", "fr": "Téléréalité éducative"}, "tools": "After Effects", "desc": {"en": "We created the opening titles, transitions, story graphics, infographics and end credits for 10 episodes in 10 cities, coordinating graphics delivery with the partner agency’s post-production team.", "ru": "Подготовили заставку, переходы, сюжетную графику, инфографику и финальные титры для 10 выпусков в 10 городах. Согласовывали материалы с командой постпродакшна партнёрского агентства.", "zh": "为 10 座城市的 10 集节目制作片头、转场、叙事画面、信息图和片尾字幕，并与合作机构的后期制作团队协调交付。", "ja": "10都市を巡る全10話のオープニング、トランジション、演出用グラフィックス、インフォグラフィック、エンドクレジットを制作し、協力会社のポストプロダクションチームと納品を調整しました。", "fr": "Nous avons créé le générique d’ouverture, les transitions, les inserts, les infographies et le générique de fin pour 10 épisodes dans 10 villes, en coordination avec l’équipe de postproduction de l’agence partenaire."}, "videos": [{"url": "assets/vuzova/opening.mp4", "thumb": "assets/vuzova/cover.jpg"}], "stillsHeading": {"en": "Episode graphics", "ru": "Графика в выпусках", "zh": "节目画面", "ja": "各話のグラフィックス", "fr": "Graphismes à l’écran"}, "stills": [{"src": "assets/vuzova/map.jpg", "label": {"en": "Kaluga map", "ru": "Карта · Калуга", "zh": "卡卢加地图", "ja": "カルーガの地図", "fr": "Carte de Kalouga"}}, {"src": "assets/vuzova/flashback.jpg", "label": {"en": "Historical insert", "ru": "Историческая перебивка", "zh": "历史插画", "ja": "歴史インサート", "fr": "Insert historique"}}, {"src": "assets/vuzova/segment.jpg", "label": {"en": "Segment graphics", "ru": "Графика рубрики", "zh": "栏目图形", "ja": "コーナーグラフィックス", "fr": "Habillage de rubrique"}}, {"src": "assets/vuzova/live-action.jpg", "label": {"en": "Graphics over footage", "ru": "Графика в кадре", "zh": "实拍画面叠加", "ja": "実写に重ねたグラフィックス", "fr": "Graphismes sur images réelles"}}], "contributorsHeading": {"en": "Project credits", "ru": "Над проектом", "zh": "项目人员", "ja": "制作クレジット", "fr": "Équipe du projet"}, "contributors": [{"photo": "assets/images/team-pavel.jpg", "name": {"en": "Pavel Khaidarov", "ru": "Павел Хайдаров", "zh": "Pavel Khaidarov", "ja": "Pavel Khaidarov", "fr": "Pavel Khaidarov"}, "role": {"en": "Motion Graphics", "ru": "Графика и моушн-дизайн", "zh": "动态视觉设计", "ja": "モーショングラフィックス", "fr": "Motion design"}}, {"photo": "assets/images/team-narek.jpg", "name": {"en": "Narek Khachaturyan", "ru": "Нарек Хачатурян", "zh": "Narek Khachaturyan", "ja": "Narek Khachaturyan", "fr": "Narek Khachaturyan"}, "role": {"en": "Post-production Producer", "ru": "Продюсер постпродакшна", "zh": "后期制作制片人", "ja": "ポストプロダクション・プロデューサー", "fr": "Producteur de postproduction"}}], "credit": {"en": "Graphics for ", "ru": "Графика для ", "zh": "视觉制作：", "ja": "グラフィックス制作：", "fr": "Graphismes pour "}, "creditSuffix": {"en": " · Olga Vuzova: Colleges, Season 4", "ru": " · «Ольга Вузова. Колледжи», 4-й сезон", "zh": " · Olga Vuzova：职业院校，第4季", "ja": " · 『オリガ・ヴーゾワ』職業教育編 シーズン4", "fr": " · Olga Vuzova : les établissements professionnels, saison 4"}, "creditUrl": "https://en.shkulevholding.ru", "creditLabel": "Shkulev Holding"},
     'work-comet': {
       category: { en: "CGI", ru: "CGI", zh: "CGI", ja: "CGI", fr: "CGI" },
@@ -2838,10 +2643,11 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       return list;
     });
-    const caseCredit = document.getElementById('modal-case-credit-line');
-    if (caseCredit) {
+    for (const caseCredit of [document.getElementById('modal-case-credit-line'), document.getElementById('modal-overview-credit-line')]) {
+      if (!caseCredit) continue;
       caseCredit.replaceChildren();
-      caseCredit.hidden = !data.creditLabel;
+      const isOverview = caseCredit.id === 'modal-overview-credit-line';
+      caseCredit.hidden = !data.creditLabel || isOverview !== Boolean(data.creditInOverview);
       if (!caseCredit.hidden) {
         const link = document.createElement('a');
         link.href = data.creditUrl;
