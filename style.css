@@ -5677,3 +5677,24 @@ html:lang(zh) .services-section .services-title {
     width: 20px;
   }
 }
+
+/* Optional curated case details, inside the shared projects dialog. */
+.modal-case-stills { margin-top: 1rem; }
+.modal-case-grid { display:grid; gap:.6rem; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.modal-case-grid figure { margin:0; min-width:0; }
+.modal-case-grid img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover;
+  border:1px solid var(--border-color); border-radius:.5rem; }
+.modal-case-grid figcaption { padding-top:.25rem; font-size:.74rem; line-height:1.3; }
+.modal-case-contributors { margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border-color); }
+.modal-case-contributors ul { display:grid; gap:.5rem; list-style:none; padding:0; margin:0; }
+.modal-case-contributors li { display:flex; gap:.7rem; align-items:center; padding:.45rem;
+  border:1px solid var(--border-color); border-radius:.6rem; background:var(--bg-card); }
+.modal-case-contributors .person-photo { flex:0 0 2.75rem; width:2.75rem; height:2.75rem; border-radius:.45rem; }
+.modal-case-contributors strong,.modal-case-contributors small { display:block; line-height:1.3; }
+.modal-case-contributors strong { font-size:.85rem; }
+.modal-case-contributors small,.modal-case-credit-line { font-size:.75rem; }
+@media(max-width:640px) { .modal-case-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.modal-case-credit-line {margin-top:.85rem;line-height:1.45}
+.modal-case-credit-line a {color:inherit;text-decoration:underline;text-underline-offset:.16em}
+.modal-case-stills {padding:0} .modal-case-contributors {padding-inline:0;padding-bottom:0}

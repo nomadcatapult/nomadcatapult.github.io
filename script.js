@@ -960,7 +960,11 @@ document.addEventListener('DOMContentLoaded', () => {
       work3_summary: "Full-CG product commercial for Somat, combining dishwasher interior shots, product animation, and compositing for broadcast.",
       work5_title: "Yerevan — Diseased Trees PSA",
       work5_summary: "A hand-drawn public-service animation for the Yerevan Municipality, warning residents about the danger of diseased, pest-infested city trees and urging timely treatment.",
-      work6_title: "LADA 2026 Dealer Conference",
+
+      work_vuzova_title: "Olga Vuzova: Colleges",
+      work_vuzova_cat: "Motion Design",
+      work_vuzova_summary: "Season graphics for 10 episodes across 10 cities.",
+      work_vuzova_alt: "Opening titles for Olga Vuzova: Colleges",      work6_title: "LADA 2026 Dealer Conference",
       work6_summary: "Three minutes of stage content for the LADA brand and new model reveal — neon wireframe vehicles, light-trail environments, and AI-generated sequences, delivered on a compressed conference schedule.",
       work7_title: "LadyBag — TV Commercial",
       work7_summary: "A CGI toy commercial aired between cartoons on a kids' TV channel — full-CG flying toys composited into live-action bedrooms, with particle FX and green-screen screen replacement for broadcast.",
@@ -1134,7 +1138,11 @@ document.addEventListener('DOMContentLoaded', () => {
       work3_summary: "Полностью 3D-реклама Somat: сцены внутри посудомоечной машины, продукт и композитинг для телеэфира.",
       work5_title: "Ереван — соцролик о больных деревьях",
       work5_summary: "Рисованный социальный ролик для мэрии Еревана: он предупреждает жителей об опасности больных, заражённых вредителями городских деревьев и призывает вовремя их лечить.",
-      work6_title: "Дилерская конференция LADA 2026",
+
+      work_vuzova_title: "Ольга Вузова. Колледжи",
+      work_vuzova_cat: "Моушн-дизайн",
+      work_vuzova_summary: "Графика сезона: 10 выпусков в 10 городах.",
+      work_vuzova_alt: "Кадр из заставки «Ольга Вузова. Колледжи»",      work6_title: "Дилерская конференция LADA 2026",
       work6_summary: "Три минуты сценического контента для презентации бренда и новой модельной линейки LADA — неоновые wireframe-автомобили, световые трассы и AI-генерация, собранные в сжатые сроки подготовки конференции.",
       work7_title: "LadyBag — ТВ-реклама",
       work7_summary: "Рекламный ролик с CGI-игрушками, который выходит между мультфильмами на детском телеканале: полностью 3D-игрушки, вписанные в живую съёмку детских комнат, с эффектами частиц и заменой экранов, снятых на хромакее, — для эфирной выдачи.",
@@ -1308,7 +1316,11 @@ document.addEventListener('DOMContentLoaded', () => {
       work3_summary: "为 Somat 制作的全 CG 产品广告，结合洗碗机内部场景、产品动画与合成，用于电视播出。",
       work5_title: "埃里温 — 病树公益广告",
       work5_summary: "为埃里温市政府制作的手绘公益动画，提醒居民警惕病树及虫害树木的危险，呼吁及时治疗。",
-      work6_title: "LADA 2026 经销商大会",
+
+      work_vuzova_title: "Olga Vuzova：职业院校",
+      work_vuzova_cat: "动态设计",
+      work_vuzova_summary: "为横跨 10 座城市的 10 集节目制作整季视觉包装。",
+      work_vuzova_alt: "Olga Vuzova 职业院校季片头",      work6_title: "LADA 2026 经销商大会",
       work6_summary: "为 LADA 品牌与全新车型发布制作的三分钟舞台内容——霓虹线框车身、光轨场景与 AI 生成镜头，在紧张的会议筹备周期内交付。",
       work7_title: "LadyBag — 电视广告",
       work7_summary: "面向儿童电视频道、在动画片之间播出的 CGI 玩具广告：全 CG 飞行玩具合成到实拍儿童房间中，配以粒子特效和绿幕屏幕替换，用于电视播出。",
@@ -1482,7 +1494,11 @@ document.addEventListener('DOMContentLoaded', () => {
       work3_summary: "食器洗い機内部のシーン、製品アニメーション、コンポジットを組み合わせた、SomatのフルCGテレビCM。",
       work5_title: "エレバン — 病んだ樹木の啓発動画",
       work5_summary: "エレバン市役所のために制作した手描きの啓発アニメーション。病気や害虫に侵された街路樹の危険性を住民に伝え、早めの治療を呼びかけます。",
-      work6_title: "LADA 2026 ディーラーカンファレンス",
+
+      work_vuzova_title: "オリガ・ヴーゾワ：職業教育",
+      work_vuzova_cat: "モーションデザイン",
+      work_vuzova_summary: "10都市を巡る全10話のシーズングラフィックス。",
+      work_vuzova_alt: "『オリガ・ヴーゾワ』職業教育編のオープニング",      work6_title: "LADA 2026 ディーラーカンファレンス",
       work6_summary: "LADAのブランドと新型ラインナップ発表のための3分間のステージ映像。ネオンのワイヤーフレーム車両、ライトトレイル空間、AI生成カットを、限られた準備期間の中で仕上げました。",
       work7_title: "LadyBag — テレビCM",
       work7_summary: "子ども向けテレビ局でアニメの合間に放送される CGI おもちゃの CM。フル CG の飛行おもちゃを実写の子ども部屋に合成し、パーティクル演出とグリーンバックのスクリーン置き換えを加えて放送用に仕上げました。",
@@ -1656,7 +1672,11 @@ document.addEventListener('DOMContentLoaded', () => {
       work3_summary: "Publicité produit entièrement en CG pour Somat, associant plans d’intérieur de lave-vaisselle, animation produit et compositing pour la diffusion TV.",
       work5_title: "Erevan — campagne sur les arbres malades",
       work5_summary: "Une animation d’intérêt général dessinée à la main pour la mairie d’Erevan, qui alerte les habitants sur le danger des arbres urbains malades et infestés de parasites, et les invite à les faire traiter à temps.",
-      work6_title: "Convention des concessionnaires LADA 2026",
+
+      work_vuzova_title: "Olga Vuzova : les établissements professionnels",
+      work_vuzova_cat: "Motion design",
+      work_vuzova_summary: "Habillage d’une saison de 10 épisodes dans 10 villes.",
+      work_vuzova_alt: "Générique d’ouverture d’Olga Vuzova",      work6_title: "Convention des concessionnaires LADA 2026",
       work6_summary: "Trois minutes de contenu scénique pour la marque LADA et la révélation de sa nouvelle gamme — véhicules en wireframe néon, environnements de traînées lumineuses et séquences générées par IA, livrés sur un calendrier de convention très serré.",
       work7_title: "LadyBag — publicité TV",
       work7_summary: "Une publicité de jouets en CGI diffusée entre deux dessins animés sur une chaîne jeunesse — jouets volants entièrement en CG intégrés à des chambres d’enfants tournées en prises de vues réelles, avec effets de particules et remplacement d’écrans sur fond vert pour l’antenne.",
@@ -2262,6 +2282,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fr: "Trois minutes de contenu scénique ouvrant la convention des concessionnaires LADA et présentant la plateforme de marque ainsi que la nouvelle gamme. Le système visuel repose sur des véhicules en wireframe néon, des environnements routiers de traînées lumineuses, une carte nationale du réseau de concessionnaires et des séquences d’énergie abstraites, mêlant animation CG classique et plans générés par IA. Une équipe de trois personnes — un directeur artistique et animateur principal, un second motion designer et un monteur — a assuré la livraison sur un calendrier de convention très serré."
       }
     },
+    'work-vuzova': {"category": {"en": "Motion Design", "ru": "Моушн-дизайн", "zh": "动态设计", "ja": "モーションデザイン", "fr": "Motion design"}, "title": {"en": "Olga Vuzova: Colleges", "ru": "Ольга Вузова. Колледжи", "zh": "Olga Vuzova：职业院校", "ja": "オリガ・ヴーゾワ：職業教育", "fr": "Olga Vuzova : les établissements professionnels"}, "role": {"en": "Season graphics package", "ru": "Графическое оформление сезона", "zh": "整季视觉包装", "ja": "シーズンの映像グラフィックス", "fr": "Habillage graphique de la saison"}, "client": {"en": "Educational reality series", "ru": "Образовательное реалити", "zh": "教育类真人秀", "ja": "教育リアリティ番組", "fr": "Téléréalité éducative"}, "tools": "After Effects", "desc": {"en": "We created the opening titles, transitions, story graphics, infographics and end credits for 10 episodes in 10 cities, coordinating graphics delivery with the partner agency’s post-production team.", "ru": "Подготовили заставку, переходы, сюжетную графику, инфографику и финальные титры для 10 выпусков в 10 городах. Согласовывали материалы с командой постпродакшна партнёрского агентства.", "zh": "为 10 座城市的 10 集节目制作片头、转场、叙事画面、信息图和片尾字幕，并与合作机构的后期制作团队协调交付。", "ja": "10都市を巡る全10話のオープニング、トランジション、演出用グラフィックス、インフォグラフィック、エンドクレジットを制作し、協力会社のポストプロダクションチームと納品を調整しました。", "fr": "Nous avons créé le générique d’ouverture, les transitions, les inserts, les infographies et le générique de fin pour 10 épisodes dans 10 villes, en coordination avec l’équipe de postproduction de l’agence partenaire."}, "videos": [{"url": "assets/vuzova/opening.mp4", "thumb": "assets/vuzova/cover.jpg"}], "stillsHeading": {"en": "Episode graphics", "ru": "Графика в выпусках", "zh": "节目画面", "ja": "各話のグラフィックス", "fr": "Graphismes à l’écran"}, "stills": [{"src": "assets/vuzova/map.jpg", "label": {"en": "Kaluga map", "ru": "Карта · Калуга", "zh": "卡卢加地图", "ja": "カルーガの地図", "fr": "Carte de Kalouga"}}, {"src": "assets/vuzova/flashback.jpg", "label": {"en": "Historical insert", "ru": "Историческая перебивка", "zh": "历史插画", "ja": "歴史インサート", "fr": "Insert historique"}}, {"src": "assets/vuzova/segment.jpg", "label": {"en": "Segment graphics", "ru": "Графика рубрики", "zh": "栏目图形", "ja": "コーナーグラフィックス", "fr": "Habillage de rubrique"}}, {"src": "assets/vuzova/live-action.jpg", "label": {"en": "Graphics over footage", "ru": "Графика в кадре", "zh": "实拍画面叠加", "ja": "実写に重ねたグラフィックス", "fr": "Graphismes sur images réelles"}}], "contributorsHeading": {"en": "Project credits", "ru": "Над проектом", "zh": "项目人员", "ja": "制作クレジット", "fr": "Équipe du projet"}, "contributors": [{"photo": "assets/images/team-pavel.jpg", "name": {"en": "Pavel Khaidarov", "ru": "Павел Хайдаров", "zh": "Pavel Khaidarov", "ja": "Pavel Khaidarov", "fr": "Pavel Khaidarov"}, "role": {"en": "Motion Graphics", "ru": "Графика и моушн-дизайн", "zh": "动态视觉设计", "ja": "モーショングラフィックス", "fr": "Motion design"}}, {"photo": "assets/images/team-narek.jpg", "name": {"en": "Narek Khachaturyan", "ru": "Нарек Хачатурян", "zh": "Narek Khachaturyan", "ja": "Narek Khachaturyan", "fr": "Narek Khachaturyan"}, "role": {"en": "Post-production Producer", "ru": "Продюсер постпродакшна", "zh": "后期制作制片人", "ja": "ポストプロダクション・プロデューサー", "fr": "Producteur de postproduction"}}], "credit": {"en": "Graphics for ", "ru": "Графика для ", "zh": "视觉制作：", "ja": "グラフィックス制作：", "fr": "Graphismes pour "}, "creditSuffix": {"en": " · Olga Vuzova: Colleges, Season 4", "ru": " · «Ольга Вузова. Колледжи», 4-й сезон", "zh": " · Olga Vuzova：职业院校，第4季", "ja": " · 『オリガ・ヴーゾワ』職業教育編 シーズン4", "fr": " · Olga Vuzova : les établissements professionnels, saison 4"}, "creditUrl": "https://en.shkulevholding.ru", "creditLabel": "Shkulev Holding"},
     'work-comet': {
       category: { en: "CGI", ru: "CGI", zh: "CGI", ja: "CGI", fr: "CGI" },
       title: {
@@ -2729,6 +2750,70 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modal-project-tools').textContent = data.tools;
     document.getElementById('modal-project-description').textContent = data.desc[lang] || data.desc.en;
 
+    // Extra content lives inside the same dialog and is cleared between projects.
+    const local = value => value?.[lang] || value?.en || '';
+    const fillCaseSection = (id, heading, items, build) => {
+      const section = document.getElementById(id);
+      if (!section) return;
+      section.replaceChildren();
+      section.hidden = !items?.length;
+      if (section.hidden) return;
+      const label = document.createElement('h4');
+      label.className = 'modal-description-heading';
+      label.textContent = local(heading);
+      section.append(label, build(items));
+    };
+    fillCaseSection('modal-case-stills', data.stillsHeading, data.stills, items => {
+      const grid = document.createElement('div');
+      grid.className = 'modal-case-grid';
+      items.forEach(item => {
+        const figure = document.createElement('figure');
+        const image = document.createElement('img');
+        image.src = item.src;
+        image.alt = '';
+        image.loading = 'lazy';
+        const caption = document.createElement('figcaption');
+        caption.textContent = local(item.label);
+        figure.append(image, caption);
+        grid.append(figure);
+      });
+      return grid;
+    });
+    fillCaseSection('modal-case-contributors', data.contributorsHeading, data.contributors, items => {
+      const list = document.createElement('ul');
+      items.forEach(item => {
+        const card = document.createElement('li');
+        const photo = document.createElement('span');
+        photo.className = 'person-photo';
+        const image = document.createElement('img');
+        image.src = item.photo;
+        image.alt = '';
+        photo.append(image);
+        const info = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = local(item.name);
+        const role = document.createElement('small');
+        role.textContent = local(item.role);
+        info.append(name, role);
+        card.append(photo, info);
+        list.append(card);
+      });
+      return list;
+    });
+    const caseCredit = document.getElementById('modal-case-credit-line');
+    if (caseCredit) {
+      caseCredit.replaceChildren();
+      caseCredit.hidden = !data.creditLabel;
+      if (!caseCredit.hidden) {
+        const link = document.createElement('a');
+        link.href = data.creditUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = data.creditLabel;
+        caseCredit.append(local(data.credit), link, local(data.creditSuffix));
+      }
+    }
+
     // Show/hide before-after slider quick link action.
     const sliderActionWrapper = document.getElementById('modal-slider-action-wrapper');
     sliderActionWrapper.style.display = projId === 'work-street' ? 'block' : 'none';
@@ -2954,6 +3039,8 @@ document.addEventListener('DOMContentLoaded', () => {
         thumb: imgUrl
       });
     });
+
+    if (data.stills?.length && mediaItems.length === 1) thumbnailsContainer.hidden = true;
 
     // Every video is shown in full inside the project stage. Stills retain the
     // project's existing crop preference.

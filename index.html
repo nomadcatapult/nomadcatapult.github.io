@@ -45,7 +45,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@700;800;900&family=Inter:wght@300;400;500;600;800;900&family=Noto+Sans+SC:wght@800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=20261207-work-rail">
+  <link rel="stylesheet" href="style.css?v=20261218-vuzova-case">
 </head>
 <body>
   <!-- Easter Egg Cat -->
@@ -313,6 +313,18 @@
               <div class="work-rail-cta work-rail-cta--left">
                 <p data-i18n="work_rail_cta_left">Your project could be next.</p>
               </div>
+
+          <div class="work-item" data-category="motion" id="work-vuzova">
+            <div class="work-img-container">
+              <img src="assets/vuzova/cover.jpg" alt="Opening titles for Olga Vuzova: Colleges" data-i18n-alt="work_vuzova_alt" loading="lazy" decoding="async">
+              <div class="work-caption">
+                <span class="work-cat" data-i18n="work_vuzova_cat">Motion Design</span>
+                <h3 class="work-title" data-i18n="work_vuzova_title">Olga Vuzova: Colleges</h3>
+                <p class="work-summary" data-i18n="work_vuzova_summary">Season graphics for 10 episodes across 10 cities.</p>
+              </div>
+              <div class="work-overlay"><span class="btn-work-explore" data-i18n="btn_details">Details</span></div>
+            </div>
+          </div>
 
           <!-- CGI Shot Comet-->
           <div class="work-item" data-category="cgi" id="work-comet">
@@ -829,6 +841,8 @@
           <div class="modal-horizontal-gallery" id="modal-horizontal-gallery" hidden></div>
 
           <div class="modal-thumbnails" id="modal-thumbnails"></div>
+          <section class="modal-case-stills" id="modal-case-stills" hidden></section>
+          <p class="modal-case-credit-line" id="modal-case-credit-line" hidden></p>
         </div>
         <!-- Info Section -->
         <div class="modal-info-col">
@@ -855,6 +869,7 @@
             <p class="modal-description-text" id="modal-project-description"></p>
           </div>
 
+          <section class="modal-case-contributors" id="modal-case-contributors" hidden></section>
           <div class="modal-actions" id="modal-slider-action-wrapper" style="display: none;">
             <a href="#before-after" class="btn btn-secondary btn-block" id="modal-slider-link" data-i18n="btn_view_slider">View Interactive Slider</a>
           </div>
@@ -875,7 +890,7 @@
   </dialog>
 
   <!-- Main Logic -->
-  <script src="script.js?v=20261207-work-rail"></script>
+  <script src="script.js?v=20261218-vuzova-case"></script>
 
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"b8030b1a9612492ca29167aecab881ac"}'></script>
